@@ -15,7 +15,7 @@ async function loadRopersPage() {
         document.getElementById('edit-roper-section').classList.add('hidden');
 
         // Clear search field
-        const searchField = document.getElementById('roper-search');
+        const searchField = document.getElementById('ropers-search');
         if (searchField) searchField.value = '';
 
         await displayRopers();
