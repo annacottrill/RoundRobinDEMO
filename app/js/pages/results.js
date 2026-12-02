@@ -198,16 +198,16 @@ async function displayResults(eventId) {
                             </p>
                         </div>
                         <button onclick="markEventActive(${eventId})"
-                                class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark text-sm whitespace-nowrap">
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm whitespace-nowrap">
                             Reactivate Event
                         </button>
                     </div>
                 `;
             } else if (allCompleted) {
                 html += `
-                    <div class="mb-4 p-4 bg-brand-pale border border-brand-teal/40 rounded-lg flex justify-between items-center">
+                    <div class="mb-4 p-4 bg-blue-50 border border-blue-300 rounded-lg flex justify-between items-center">
                         <div>
-                            <p class="text-sm text-brand-petrol">
+                            <p class="text-sm text-blue-800">
                                 <strong>All ${cfg.isPoints ? 'scores' : 'times'} recorded!</strong><br>
                                 All ${allRuns.length} runs have been completed. Ready to finalize this event?
                             </p>
@@ -228,7 +228,7 @@ async function displayResults(eventId) {
                             </p>
                         </div>
                         <button onclick="goToRecordTimes(${eventId})"
-                                class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark text-sm whitespace-nowrap">
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm whitespace-nowrap">
                             Record Runs →
                         </button>
                     </div>
@@ -241,7 +241,7 @@ async function displayResults(eventId) {
                 <div class="p-8 text-center">
                     <p class="text-gray-500 italic mb-4">No completed runs yet.</p>
                     <button onclick="goToRecordTimes(${eventId})"
-                            class="px-6 py-3 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark font-semibold">
+                            class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">
                         Go to Record Runs →
                     </button>
                 </div>

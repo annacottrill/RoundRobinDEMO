@@ -168,16 +168,9 @@
             display: flex; align-items: center; gap: 16px;
             min-height: var(--header-h);
         }
-        /* The approved logo has dark lettering, so it sits on a light bubble until a
-           dark-background version is supplied. Use the logo file exactly as supplied. */
-        .logo-bubble {
-            display: inline-flex; align-items: center;
-            background: var(--brand-white);
-            border-radius: 999px;
-            padding: 6px 18px 6px 12px;
-            flex-shrink: 0;
-        }
-        .logo-bubble img { height: 40px; width: auto; }
+        /* Dark-background version of the logo (light lettering). Use the file exactly as supplied. */
+        .logo-link { display: inline-flex; align-items: center; flex-shrink: 0; }
+        .logo-link img { height: 62px; width: auto; }
         .site-nav { margin-left: auto; display: flex; align-items: center; gap: 28px; }
         .nav-links { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
         .nav-links a {
@@ -185,7 +178,13 @@
             padding: 6px 0; border-bottom: 2px solid transparent;
         }
         .nav-links a:hover { border-bottom-color: var(--brand-copper); }
-        .nav-ctas { display: flex; gap: 10px; }
+        .nav-ctas { display: flex; align-items: center; gap: 18px; }
+        .nav-demo { color: #ffffff; text-decoration: none; font-weight: 500; font-size: 0.9375rem; padding: 6px 0; border-bottom: 2px solid transparent; }
+        .nav-demo:hover { border-bottom-color: var(--brand-copper); }
+        .nav-divider { width: 1px; align-self: stretch; margin: 10px 0; background: rgba(255, 255, 255, 0.3); }
+        /* For returning customers: a quiet outlined button on the far right, so Start Free stays the main action. */
+        .nav-ctas .btn-open-app { gap: 8px; font-family: var(--font-body); font-size: 0.9375rem; font-weight: 600; }
+        .btn-open-app svg { width: 18px; height: 18px; }
         .nav-ctas .btn { min-height: 42px; padding: 6px 18px; font-size: 1.0625rem; }
         /* Small button, so use the accessible copper (see brand token note). */
         .nav-ctas .btn-primary { background: var(--brand-copper-accessible); }
@@ -200,8 +199,8 @@
         }
         .mobile-start { display: none; }
 
-        @media (max-width: 920px) {
-            .logo-bubble img { height: 34px; }
+        @media (max-width: 1080px) {
+            .logo-link img { height: 54px; }
             .menu-toggle { display: inline-flex; }
             .mobile-start { display: inline-flex; margin-left: auto; min-height: 44px; padding: 6px 14px; font-size: 1rem;
                 background: var(--brand-copper-accessible); }
@@ -216,13 +215,14 @@
             .site-nav.open { display: flex; }
             .nav-links { flex-direction: column; gap: 0; }
             .nav-links a { display: block; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-            .nav-ctas { flex-direction: column; }
+            .nav-ctas { flex-direction: column; align-items: stretch; gap: 12px; }
+            .nav-demo { padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+            .nav-divider { display: none; }
             .nav-ctas .btn-primary { display: none; } /* Start Free is already in the bar */
             .nav-ctas .btn { min-height: 48px; }
         }
         @media (max-width: 380px) {
-            .logo-bubble { padding: 5px 12px 5px 8px; }
-            .logo-bubble img { height: 28px; }
+            .logo-link img { height: 46px; }
         }
 
         /* ===== HERO =====
@@ -242,21 +242,43 @@
                 linear-gradient(135deg, #1e3f4a 0%, var(--brand-petrol) 60%);
         }
         .hero-media .placeholder-tag { top: auto; bottom: 16px; left: auto; right: 16px; }
+        /* Placeholder only: shows where the riders/cattle should sit in the photo (right side,
+           clear of the headline). Delete .hero-photo-hint when the real photo goes in. */
+        .hero-photo-hint {
+            position: absolute; z-index: 2;
+            top: 36px; bottom: 36px; right: max(16px, calc((100% - 1120px) / 2 + 16px));
+            width: min(40%, 480px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+            border: 2px dashed rgba(220, 232, 235, 0.55);
+            border-radius: 14px;
+            background: rgba(220, 232, 235, 0.08);
+            color: var(--brand-pale); text-align: center; padding: 24px;
+        }
+        .hero-photo-hint svg { width: 56px; height: 56px; opacity: 0.8; }
+        .hero-photo-hint strong { font-family: var(--font-heading); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.02em; color: #ffffff; }
+        .hero-photo-hint span { font-size: 0.875rem; max-width: 22rem; }
+        .hero-photo-hint ~ .placeholder-tag { display: none; }
+        @media (max-width: 1080px) {
+            .hero-photo-hint { display: none; }
+            .hero-photo-hint ~ .placeholder-tag { display: inline-block; }
+        }
         .hero-photo { width: 100%; height: 100%; object-fit: cover; }
         .hero::after {
             /* readable dark overlay, strongest behind the text */
             content: ''; position: absolute; inset: 0;
             background: linear-gradient(90deg, rgba(24, 52, 62, 0.92) 0%, rgba(24, 52, 62, 0.65) 55%, rgba(24, 52, 62, 0.25) 100%);
         }
-        .hero .wrap { position: relative; z-index: 1; padding-top: 88px; padding-bottom: 88px; }
+        .hero .wrap { position: relative; z-index: 1; padding-top: 64px; padding-bottom: 64px; }
+        .hero-copy { max-width: 600px; }     /* left side; the right side is kept for the action photo */
         .hero h1 {
             color: #ffffff;
-            font-size: clamp(3rem, 9vw, 5.5rem);
-            line-height: 0.95;
+            font-size: clamp(2.75rem, 5.6vw, 4.25rem);
+            line-height: 1;
             text-transform: uppercase;
-            max-width: 11ch;
             margin-bottom: 20px;
         }
+        .hero h1 span { display: block; }   /* one sentence per line */
+        @media (min-width: 700px) { .hero h1 span { white-space: nowrap; } }
         .hero-lede { font-size: clamp(1.0625rem, 2.2vw, 1.25rem); max-width: 34rem; margin: 0 0 28px; color: #ffffff; }
         .hero-note { margin: 18px 0 0; font-size: 0.9375rem; color: var(--brand-pale); }
 
@@ -369,11 +391,11 @@
         .founder figcaption { margin-top: 12px; font-weight: 600; color: var(--brand-petrol); }
         @media (max-width: 860px) {
             .about .wrap { grid-template-columns: 1fr; gap: 36px; }
-            .founder { max-width: 320px; justify-self: start; }
+            .founder { max-width: 260px; justify-self: center; text-align: center; }
         }
 
         /* ===== FAQ ===== */
-        .faq { padding: 0 0 80px; }
+        .faq { background: var(--brand-pale); padding: 72px 0; }
         .faq .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 40px; }
         .faq-list { display: grid; gap: 10px; }
         .faq details {
@@ -412,7 +434,8 @@
         .closing h2 { color: #ffffff; margin-bottom: 16px; }
         .closing p { max-width: 36rem; margin: 0 auto 32px; font-size: 1.125rem; color: var(--brand-pale); }
         .closing .btn-row { justify-content: center; }
-        @media (max-width: 600px) { .closing::before, .closing::after { width: 40px; } .closing::before { left: -36px; } .closing::after { right: -36px; } }
+        /* On phones the accents sit behind the text, so they become a faint watermark. */
+        @media (max-width: 600px) { .closing::before, .closing::after { opacity: 0.12; } }
 
         /* ===== FOOTER ===== */
         .site-footer { background: #10252c; color: var(--brand-pale); padding: 28px 0; font-size: 0.875rem; }
@@ -425,7 +448,7 @@
             .btn-row .btn { width: 100%; }
             .how, .features, .pricing, .closing { padding: 56px 0; }
             .about { padding: 56px 0; }
-            .faq { padding-bottom: 56px; }
+            .faq { padding: 56px 0; }
             .section-head::before, .section-head::after { flex-basis: 32px; }
         }
     </style>
@@ -436,8 +459,8 @@
     <header class="site-header">
         <div class="wrap">
             <!-- BRAND: logo (approved file, used as supplied) -->
-            <a class="logo-bubble" href="/" aria-label="Round Robin Roping home">
-                <img src="/assets/logo-horizontal.svg" alt="Round Robin Roping" width="148" height="40">
+            <a class="logo-link" href="/" aria-label="Round Robin Roping home">
+                <img src="/assets/logo-horizontal-on-dark.svg" alt="Round Robin Roping" width="197" height="62">
             </a>
 
             <a class="btn btn-primary mobile-start" href="/app/">Start Free</a>
@@ -458,7 +481,11 @@
                     <!-- TODO(billing): "Start" CTAs go straight into the app until first-event-free billing exists. -->
                     <a class="btn btn-primary" href="/app/">Start Free</a>
                     <!-- TODO(demo): /demo/ is a development placeholder. -->
-                    <a class="btn btn-outline" href="/demo/">Demo</a>
+                    <a class="nav-demo" href="/demo/">Demo</a>
+                    <span class="nav-divider" aria-hidden="true"></span>
+                    <a class="btn btn-outline btn-open-app" href="/app/">Open App
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
                 </div>
             </nav>
         </div>
@@ -467,16 +494,23 @@
     <main id="main">
         <section class="hero" aria-labelledby="hero-heading">
             <div class="hero-media" data-placeholder="hero-photo">
+                <div class="hero-photo-hint" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+                    <strong>Arena photo placeholder</strong>
+                    <span>Full-width roping photo behind the whole hero, with the action on this side so the headline stays readable.</span>
+                </div>
                 <span class="placeholder-tag">Photo placeholder</span>
             </div>
             <div class="wrap">
-                <h1 id="hero-heading">Less paperwork. More roping.</h1>
-                <p class="hero-lede">Automatic draws, simple scoring and instant results. Everything you need to run your next round robin.</p>
-                <div class="btn-row">
-                    <a class="btn btn-primary" href="/app/">Start Your First Event Free</a>
-                    <a class="btn btn-outline" href="/demo/">Try the Demo</a>
+                <div class="hero-copy">
+                    <h1 id="hero-heading"><span>Less paperwork.</span> <span>More roping.</span></h1>
+                    <p class="hero-lede">Automatic draws, simple scoring and instant results. Everything you need to run your next round robin.</p>
+                    <div class="btn-row">
+                        <a class="btn btn-primary" href="/app/">Start Your First Event Free</a>
+                        <a class="btn btn-outline" href="/demo/">Try the Demo</a>
+                    </div>
+                    <p class="hero-note">No subscription. Just $20 per event after your first.</p>
                 </div>
-                <p class="hero-note">No subscription. Just $20 per event after your first.</p>
             </div>
         </section>
 

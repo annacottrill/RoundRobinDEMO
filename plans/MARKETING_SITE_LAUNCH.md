@@ -24,9 +24,8 @@ to roundrobingenerator.netlify.app.
 
 ## Follow-ups (not blockers)
 
-- [ ] Returning users: the approved nav has no "Open the app" link. Start Free takes them into the app,
-      but the label doesn't say so. Owner to revisit after v1.
-- [ ] Dark-background logo variant. Until then the logo sits in a light bubble on the dark header.
+- [x] Returning users: "Open App" button added to the far right of the header (and in the phone menu), 2026-12-02.
+- [x] Dark-background logo variant supplied and used in the header (2026-12-02).
 - [ ] Fonts: Asap Condensed + Inter are a baseline; owner may pick different matching fonts later.
 - [ ] Re-capture the app screenshot after any app visual changes (`node scripts/capture-app-screenshot.js`).
 - [ ] PWA icon images in `icons/` are still missing (pre-existing).
@@ -36,7 +35,7 @@ to roundrobingenerator.netlify.app.
 
 ## Decisions recorded
 
-- Dark header kept (as in the mockup); logo sits in a light cool-white bubble.
+- Dark header kept (as in the mockup), with the dark-background logo directly on it.
 - Copper: large CTAs use brand Copper #B86A44 (4.05:1 with white, AA for large bold text); small nav
   button and hovers use #9E5A39 (5.28:1). Approved 2026-12-01.
 - Founder caption "Anna | Founder & Software Engineer" approved.

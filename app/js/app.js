@@ -105,7 +105,7 @@ const app = {
         } else if (type === 'error') {
             notification.classList.add('bg-red-600');
         } else {
-            notification.classList.add('bg-brand-teal');
+            notification.classList.add('bg-blue-600');
         }
 
         notification.textContent = message;

@@ -38,12 +38,12 @@ Example versions:
 
 - `/` is the marketing landing page (`index.html`). Brand colors are CSS variables in its `:root` block; the product name is marked with `BRAND` comments.
 - `/app/` is the app itself (`app/index.html`, `app/js/`). Use absolute `/app/...` paths for its assets so `/app` without a trailing slash still works.
-- App brand colors are Tailwind classes `brand-petrol`, `brand-teal`, `brand-teal-dark`, `brand-pale`, `brand-white`, `brand-copper`, defined in `tailwind.config` near the top of `app/index.html`. Blue still marks headers and green marks heelers on purpose, so don't rebrand those. Copper is too low-contrast for normal-size text; use it for accents or large bold text only.
+- The app keeps its original blue look for now; the brand palette is only on the marketing page. (A palette pass on the app was tried on the `landing-page` branch and set aside.) Blue marks headers and green marks heelers on purpose.
 - `sw.js` stays at the site root so it covers both. If you add or move app files, update `ASSETS_TO_CACHE` and bump `CACHE_NAME`.
 - The landing page redirects installed apps (older installs open `/`) and old `/#page` bookmarks into `/app/`.
 - Landing page copy comes from the approved brief (`round-robin-handoff/IMPLEMENTATION.md`, approved 2026-12-01). Don't rewrite it; flag conflicts instead.
 - Landing page section ids (`#how-it-works`, `#features`, `#pricing`, `#about`, `#faq`) must never match an app route name, or the redirect script will send visitors into the app.
-- The logo (`assets/logo-horizontal.svg`) has dark lettering, so on dark backgrounds it sits in a light `.logo-bubble`. Use the file as supplied.
+- Logos: `assets/logo-horizontal-on-dark.svg` (light lettering) is used on the dark header and demo page. `assets/logo-horizontal.svg` (dark lettering) is the light-background version from the brief. Use both files as supplied.
 - Copper buttons: large CTAs (>= 19px bold) use `--brand-copper`; small buttons and hovers use `--brand-copper-accessible` (#9E5A39). Owner-approved 2026-12-01.
 - Anything marked `data-placeholder` (or `MERGE BLOCKER`) is development-only. See `plans/MARKETING_SITE_LAUNCH.md` before merging.
 - After visual changes to the app, regenerate the landing page screenshot: `node scripts/capture-app-screenshot.js`.

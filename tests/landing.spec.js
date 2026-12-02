@@ -23,6 +23,23 @@ test.describe('Landing page', () => {
         await page.waitForFunction(() => window.router && window.router.currentPage === 'home');
     });
 
+    test('returning customers can open the app from the header', async ({ page }) => {
+        await page.goto('/');
+        const openApp = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Open App' });
+        await expect(openApp).toBeVisible();
+        await expect(openApp).toHaveAttribute('href', '/app/');
+        await openApp.click();
+        await expect(page).toHaveURL(/\/app\/$/);
+        await page.waitForFunction(() => window.router && window.router.currentPage === 'home');
+    });
+
+    test('returning customers can open the app from the phone menu', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Menu' }).click();
+        await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Open App' })).toBeVisible();
+    });
+
     test('demo links go to the demo placeholder page', async ({ page }) => {
         await page.goto('/');
         const demos = page.locator('a', { hasText: /Demo$/ });

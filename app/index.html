@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Team Roping Round Robin Event Manager">
-    <meta name="theme-color" content="#18343E">
+    <meta name="theme-color" content="#2563eb">
     <title>Round Robin Roping</title>
 
     <!-- PWA Manifest -->
@@ -16,25 +16,6 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        // Brand palette. Blue and green are still used on purpose to tell headers and heelers apart.
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            petrol: '#18343E',      // primary: navigation, dark backgrounds, headings
-                            teal: '#356773',        // secondary: buttons, header bars, active states
-                            'teal-dark': '#2A525C', // hover state for teal buttons (darkened Muted Teal)
-                            pale: '#DCE8EB',        // supporting: information panels, subtle highlights
-                            white: '#F8FAFC',       // neutral base: app background
-                            copper: '#B86A44',      // accent: brand details only (too low-contrast for small text)
-                        },
-                    },
-                },
-            },
-        };
-    </script>
 
     <!-- Dexie.js for IndexedDB -->
     <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.js"></script>
@@ -53,7 +34,7 @@
             to { opacity: 1; }
         }
         .nav-link.active {
-            background-color: #356773; /* brand teal */
+            background-color: #2563eb;
             color: white;
         }
 
@@ -144,19 +125,19 @@
         }
     </style>
 </head>
-<body class="bg-brand-white overflow-x-clip">
+<body class="bg-gray-50 overflow-x-clip">
     <!-- Main App Container -->
     <div id="app" class="min-h-screen flex">
 
         <!-- Sidebar Navigation -->
-        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-brand-petrol text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-blue-800 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
             <!-- Sidebar Header -->
-            <div class="p-4 bg-black/20 border-b-2 border-brand-copper flex justify-between items-center">
+            <div class="p-4 bg-blue-900 flex justify-between items-center">
                 <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')">
                     <h1 class="text-xl font-bold">Round Robin</h1>
-                    <p class="text-brand-pale text-xs">Roping Manager</p>
+                    <p class="text-blue-200 text-xs">Roping Manager</p>
                 </a>
-                <button id="sidebar-close" class="lg:hidden text-white hover:text-brand-pale">
+                <button id="sidebar-close" class="lg:hidden text-white hover:text-blue-200">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -167,7 +148,7 @@
             <nav class="py-4 flex-1">
                 <ul class="space-y-1">
                     <li>
-                        <a href="#home" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="home">
+                        <a href="#home" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="home">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                             </svg>
@@ -175,7 +156,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#ropers" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="ropers">
+                        <a href="#ropers" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="ropers">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                             </svg>
@@ -183,7 +164,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#events" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="events">
+                        <a href="#events" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="events">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                             </svg>
@@ -191,7 +172,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#record" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="record">
+                        <a href="#record" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="record">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
@@ -199,7 +180,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#results" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="results">
+                        <a href="#results" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="results">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                             </svg>
@@ -207,7 +188,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#help" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="help">
+                        <a href="#help" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="help">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
@@ -218,9 +199,9 @@
             </nav>
 
             <!-- Sidebar Footer -->
-            <div class="p-4 border-t border-white/10">
+            <div class="p-4 border-t border-blue-700">
                 <button onclick="showClearDataModal()"
-                        class="w-full text-brand-pale hover:text-white text-xs py-2 transition-colors flex items-center justify-center gap-1">
+                        class="w-full text-blue-200 hover:text-white text-xs py-2 transition-colors flex items-center justify-center gap-1">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
@@ -235,27 +216,27 @@
         <!-- Main Content Wrapper -->
         <div class="flex-1 flex flex-col min-h-screen">
             <!-- Mobile Header with Hamburger -->
-            <header class="bg-brand-teal text-white shadow-lg lg:hidden">
+            <header class="bg-blue-600 text-white shadow-lg lg:hidden">
                 <div class="flex items-center justify-between px-4 py-4">
-                    <button id="sidebar-toggle" class="text-white hover:text-brand-pale">
+                    <button id="sidebar-toggle" class="text-white hover:text-blue-200">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
                     <a href="#home" class="text-center cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')">
                         <h1 class="text-xl font-bold">Round Robin</h1>
-                        <p class="text-brand-pale text-xs">Roping Manager</p>
+                        <p class="text-blue-100 text-xs">Roping Manager</p>
                     </a>
                     <div class="w-6"></div> <!-- Spacer for centering -->
                 </div>
             </header>
 
             <!-- Desktop Header -->
-            <header class="hidden lg:block bg-brand-teal text-white shadow-lg">
+            <header class="hidden lg:block bg-blue-600 text-white shadow-lg">
                 <div class="container mx-auto px-6 py-4">
                     <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity inline-block" onclick="router.navigate('home')">
                         <h1 class="text-2xl font-bold">Team Roping Round Robin</h1>
-                        <p class="text-brand-pale text-sm">Offline-Ready Event Manager</p>
+                        <p class="text-blue-100 text-sm">Offline-Ready Event Manager</p>
                     </a>
                 </div>
             </header>
@@ -267,18 +248,18 @@
             <div id="page-home" class="page active">
                 <div class="max-w-4xl mx-auto">
                     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                        <h2 class="text-3xl font-bold text-brand-petrol mb-4">Welcome to Round Robin Roping</h2>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Welcome to Round Robin Roping</h2>
                         <p class="text-gray-600 mb-4">
                             Manage your team roping events with ease. This app works completely offline after the initial load.
                         </p>
 
                         <!-- Stats Dashboard -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                            <div class="bg-brand-pale p-4 rounded-lg transition-colors">
-                                <h3 class="text-lg font-semibold text-brand-petrol">Total Ropers</h3>
-                                <p id="stat-ropers" class="text-3xl font-bold text-brand-teal mb-3">—</p>
+                            <div class="bg-blue-50 p-4 rounded-lg transition-colors">
+                                <h3 class="text-lg font-semibold text-blue-800">Total Ropers</h3>
+                                <p id="stat-ropers" class="text-3xl font-bold text-blue-600 mb-3">—</p>
                                 <button onclick="router.navigate('ropers');"
-                                        class="w-full bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
                                     Add Roper
                                 </button>
                             </div>
@@ -316,7 +297,7 @@
 
                     <!-- Recent Events -->
                     <div class="bg-white rounded-lg shadow-md p-6">
-                        <h3 class="text-xl font-bold text-brand-petrol mb-4">Recent Events</h3>
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Events</h3>
                         <div id="recent-events" class="space-y-2">
                             <p class="text-gray-500 italic">No events yet. Create your first event!</p>
                         </div>
@@ -328,7 +309,7 @@
             <div id="page-ropers" class="page">
                 <div class="max-w-4xl mx-auto">
                     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                        <h2 class="text-2xl font-bold text-brand-petrol mb-4">Manage Ropers</h2>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Manage Ropers</h2>
 
                         <!-- Add Roper Form -->
                         <form id="add-roper-form" class="mb-6 p-4 bg-gray-50 rounded-lg">
@@ -345,12 +326,12 @@
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Name</label>
                                     <input type="text" id="roper-name" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Position</label>
                                     <select id="roper-position" required
-                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
                                             style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
                                         <option value="">Select...</option>
                                         <option value="header">Header</option>
@@ -360,31 +341,31 @@
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Skill Level (1-10)</label>
                                     <input type="number" id="roper-skill" min="1" max="10" value="5" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                             </div>
                             <button type="submit"
-                                    class="mt-4 bg-brand-teal text-white px-6 py-2 rounded-lg hover:bg-brand-teal-dark">
+                                    class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
                                 Add Roper
                             </button>
                         </form>
 
                         <!-- Edit Roper Form (Hidden by default) -->
-                        <div id="edit-roper-section" class="hidden mb-6 p-4 bg-brand-pale rounded-lg border-2 border-brand-teal/40">
+                        <div id="edit-roper-section" class="hidden mb-6 p-4 bg-blue-50 rounded-lg border-2 border-blue-300">
                             <div class="mb-3">
-                                <h3 class="font-semibold text-brand-petrol">Edit Roper</h3>
+                                <h3 class="font-semibold text-blue-800">Edit Roper</h3>
                             </div>
                             <form id="edit-roper-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <input type="hidden" id="edit-roper-id">
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Name</label>
                                     <input type="text" id="edit-roper-name" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Position</label>
                                     <select id="edit-roper-position" required
-                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
                                             style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
                                         <option value="header">Header</option>
                                         <option value="heeler">Heeler</option>
@@ -393,7 +374,7 @@
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Skill Level (1-10)</label>
                                     <input type="number" id="edit-roper-skill" min="1" max="10" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div class="md:col-span-3">
                                     <button type="submit"
@@ -414,7 +395,7 @@
                             <!-- Search Box -->
                             <div class="mb-4">
                                 <input type="text" id="ropers-search" placeholder="Search ropers by name..."
-                                       class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                       class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                             </div>
                             <div id="ropers-list" class="space-y-2">
                                 <p class="text-gray-500 italic">No ropers added yet.</p>
@@ -428,11 +409,11 @@
             <div id="page-events" class="page">
                 <div class="max-w-4xl mx-auto">
                     <div class="bg-white rounded-lg shadow-md p-3 sm:p-6">
-                        <h2 class="text-2xl font-bold text-brand-petrol mb-6">Manage Events</h2>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Manage Events</h2>
 
                         <!-- Create New Event Section -->
-                        <div class="mb-8 border-2 border-brand-pale rounded-lg p-4 bg-brand-pale">
-                            <h3 class="text-xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
+                        <div class="mb-8 border-2 border-blue-200 rounded-lg p-4 bg-blue-50">
+                            <h3 class="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                 </svg>
@@ -442,36 +423,36 @@
                             <!-- Create Event Form -->
                             <form id="create-event-form" class="p-2 sm:p-4 bg-white rounded-lg">
                                 <!-- Scoring Type Toggle -->
-                                <div class="mb-4 p-3 bg-brand-pale rounded-lg border border-brand-pale">
-                                    <label class="block text-sm font-semibold mb-2 text-brand-petrol">Scoring Type</label>
-                                    <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
+                                <div class="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                    <label class="block text-sm font-semibold mb-2 text-blue-900">Scoring Type</label>
+                                    <div class="inline-flex rounded-lg bg-white border-2 border-blue-300 overflow-hidden" role="group">
                                         <label class="cursor-pointer">
                                             <input type="radio" name="event-scoring-type" value="time" class="sr-only peer" checked onchange="updateScoringTypeUI()">
-                                            <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                            <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                 Time
                                             </span>
                                         </label>
-                                        <label class="cursor-pointer border-l-2 border-brand-teal/40">
+                                        <label class="cursor-pointer border-l-2 border-blue-300">
                                             <input type="radio" name="event-scoring-type" value="points" class="sr-only peer" onchange="updateScoringTypeUI()">
-                                            <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                            <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                 Points
                                             </span>
                                         </label>
                                     </div>
 
                                     <!-- Points Tracking Sub-Toggle -->
-                                    <div id="points-tracking-section" class="hidden mt-3 pt-3 border-t border-brand-pale">
-                                        <label class="block text-sm font-semibold mb-2 text-brand-petrol">Track Headers &amp; Heelers</label>
-                                        <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
+                                    <div id="points-tracking-section" class="hidden mt-3 pt-3 border-t border-blue-200">
+                                        <label class="block text-sm font-semibold mb-2 text-blue-900">Track Headers &amp; Heelers</label>
+                                        <div class="inline-flex rounded-lg bg-white border-2 border-blue-300 overflow-hidden" role="group">
                                             <label class="cursor-pointer">
                                                 <input type="radio" name="event-points-tracking" value="together" class="sr-only peer" checked>
-                                                <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                                <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                     Together
                                                 </span>
                                             </label>
-                                            <label class="cursor-pointer border-l-2 border-brand-teal/40">
+                                            <label class="cursor-pointer border-l-2 border-blue-300">
                                                 <input type="radio" name="event-points-tracking" value="separate" class="sr-only peer">
-                                                <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                                <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                     Separate
                                                 </span>
                                             </label>
@@ -492,12 +473,12 @@
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Event Name</label>
                                     <input type="text" id="event-name" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-1">Date</label>
                                     <input type="date" id="event-date" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-1 flex items-center gap-2">
@@ -511,7 +492,7 @@
                                     </label>
                                     <input type="number" id="event-places-to-pay" min="1" value="3" placeholder="Optional"
                                            oninput="generatePayoutFields()"
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                 </div>
                             </div>
 
@@ -528,15 +509,15 @@
                                         </span>
                                     </label>
                                     <button type="button" onclick="addPenalty()"
-                                            class="text-xs sm:text-sm px-2 sm:px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark whitespace-nowrap">
+                                            class="text-xs sm:text-sm px-2 sm:px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 whitespace-nowrap">
                                         + Add
                                     </button>
                                 </div>
                                 <div id="penalties-list" class="space-y-2">
                                     <!-- Penalties will be added here dynamically -->
                                     <div class="penalty-item flex gap-1 sm:gap-2 items-center">
-                                        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Penalty" value="One Leg">
-                                        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Sec" value="5" min="0" step="0.01">
+                                        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Penalty" value="One Leg">
+                                        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Sec" value="5" min="0" step="0.01">
                                         <button type="button" onclick="removePenalty(this)" class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
                                             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -544,8 +525,8 @@
                                         </button>
                                     </div>
                                     <div class="penalty-item flex gap-1 sm:gap-2 items-center">
-                                        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Penalty" value="Barrier">
-                                        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Sec" value="5" min="0" step="0.01">
+                                        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Penalty" value="Barrier">
+                                        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Sec" value="5" min="0" step="0.01">
                                         <button type="button" onclick="removePenalty(this)" class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
                                             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -580,7 +561,7 @@
                                             </span>
                                         </div>
                                         <input type="text" id="event-headers-search" placeholder="Search headers..."
-                                               class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-brand-teal">
+                                               class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
                                         <div id="event-headers-selection" class="border rounded-lg p-3 bg-blue-50 max-h-80 overflow-y-auto space-y-1" style="max-height: 400px;">
                                             <p class="text-gray-500 italic text-sm">No headers available</p>
                                         </div>
@@ -705,7 +686,7 @@
                             <div id="pairings-list" class="space-y-2"></div>
                             <div class="mt-4">
                                 <button id="begin-event-btn" onclick="beginEvent()"
-                                        class="bg-brand-teal text-white px-8 py-3 rounded-lg hover:bg-brand-teal-dark font-semibold text-lg">
+                                        class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 font-semibold text-lg">
                                     Begin Event →
                                 </button>
                             </div>
@@ -713,7 +694,7 @@
 
                         <!-- Manage Existing Events -->
                         <div class="mt-8 border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
-                            <h3 class="text-xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>
@@ -729,7 +710,7 @@
                                 <label class="block text-sm font-medium mb-2">Select Event to Modify</label>
                                 <div class="flex gap-2">
                                     <select id="modify-event-select"
-                                            class="flex-1 px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                                            class="flex-1 px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
                                             style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
                                         <option value="">Choose an event...</option>
                                     </select>
@@ -745,11 +726,11 @@
 
                             <!-- Event Modification Section -->
                             <div id="modify-event-section" class="hidden">
-                                <div class="mb-4 p-3 sm:p-4 bg-white rounded-lg border-2 border-brand-pale">
+                                <div class="mb-4 p-3 sm:p-4 bg-white rounded-lg border-2 border-blue-200">
                                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
                                         <h3 class="text-lg font-semibold text-gray-800">Edit Event Details</h3>
                                         <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                                            <span id="modify-event-status-badge" class="inline-block px-3 py-1 rounded-full text-sm bg-brand-pale text-brand-petrol">
+                                            <span id="modify-event-status-badge" class="inline-block px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
                                                 Active
                                             </span>
                                             <button id="toggle-event-status-btn" onclick="toggleEventStatus()"
@@ -771,7 +752,7 @@
                                                     </p>
                                                 </div>
                                                 <button id="reactivate-event-btn" onclick="toggleEventStatus()"
-                                                        class="px-3 sm:px-4 py-2 rounded-lg bg-brand-teal text-white hover:bg-brand-teal-dark font-semibold whitespace-nowrap text-sm w-full sm:w-auto">
+                                                        class="px-3 sm:px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-semibold whitespace-nowrap text-sm w-full sm:w-auto">
                                                     Reactivate Event
                                                 </button>
                                             </div>
@@ -781,36 +762,36 @@
                                     <!-- Active Event Editing View -->
                                     <div id="event-editing-view">
                                         <!-- Scoring Type Toggle -->
-                                        <div class="mb-4 p-3 bg-brand-pale rounded-lg border border-brand-pale">
-                                            <label class="block text-sm font-semibold mb-2 text-brand-petrol">Scoring Type</label>
-                                            <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
+                                        <div class="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                            <label class="block text-sm font-semibold mb-2 text-blue-900">Scoring Type</label>
+                                            <div class="inline-flex rounded-lg bg-white border-2 border-blue-300 overflow-hidden" role="group">
                                                 <label class="cursor-pointer">
                                                     <input type="radio" name="modify-event-scoring-type" value="time" class="sr-only peer" checked onchange="updateModifyScoringTypeUI()">
-                                                    <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                                    <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                         Time
                                                     </span>
                                                 </label>
-                                                <label class="cursor-pointer border-l-2 border-brand-teal/40">
+                                                <label class="cursor-pointer border-l-2 border-blue-300">
                                                     <input type="radio" name="modify-event-scoring-type" value="points" class="sr-only peer" onchange="updateModifyScoringTypeUI()">
-                                                    <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                                    <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                         Points
                                                     </span>
                                                 </label>
                                             </div>
 
                                             <!-- Points Tracking Sub-Toggle -->
-                                            <div id="modify-points-tracking-section" class="hidden mt-3 pt-3 border-t border-brand-pale">
-                                                <label class="block text-sm font-semibold mb-2 text-brand-petrol">Track Headers &amp; Heelers</label>
-                                                <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
+                                            <div id="modify-points-tracking-section" class="hidden mt-3 pt-3 border-t border-blue-200">
+                                                <label class="block text-sm font-semibold mb-2 text-blue-900">Track Headers &amp; Heelers</label>
+                                                <div class="inline-flex rounded-lg bg-white border-2 border-blue-300 overflow-hidden" role="group">
                                                     <label class="cursor-pointer">
                                                         <input type="radio" name="modify-event-points-tracking" value="together" class="sr-only peer" checked>
-                                                        <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                                        <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                             Together
                                                         </span>
                                                     </label>
-                                                    <label class="cursor-pointer border-l-2 border-brand-teal/40">
+                                                    <label class="cursor-pointer border-l-2 border-blue-300">
                                                         <input type="radio" name="modify-event-points-tracking" value="separate" class="sr-only peer">
-                                                        <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
+                                                        <span class="block px-6 py-2 text-sm font-medium text-blue-900 hover:bg-blue-50 peer-checked:bg-blue-600 peer-checked:text-white transition-colors">
                                                             Separate
                                                         </span>
                                                     </label>
@@ -823,13 +804,13 @@
                                             <div>
                                                 <label class="block text-sm font-medium mb-1">Event Name</label>
                                                 <input type="text" id="modify-event-name-input"
-                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal"
+                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                                                        placeholder="Event name">
                                             </div>
                                             <div>
                                                 <label class="block text-sm font-medium mb-1">Event Date</label>
                                                 <input type="date" id="modify-event-date-input"
-                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                             </div>
                                             <div>
                                                 <label class="block text-sm font-medium mb-1 flex items-center gap-2">
@@ -843,7 +824,7 @@
                                                 </label>
                                                 <input type="number" id="modify-event-places-to-pay" min="1" placeholder="Optional"
                                                        oninput="generateModifyPayoutFields()"
-                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                                             </div>
                                         </div>
 
@@ -852,7 +833,7 @@
                                             <div class="flex justify-between items-center mb-3">
                                                 <label class="block text-sm font-medium">Penalties</label>
                                                 <button type="button" onclick="addModifyPenalty()"
-                                                        class="text-xs sm:text-sm px-2 sm:px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark whitespace-nowrap">
+                                                        class="text-xs sm:text-sm px-2 sm:px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 whitespace-nowrap">
                                                     + Add
                                                 </button>
                                             </div>
@@ -879,7 +860,7 @@
                                                 </div>
                                                 <input type="text" id="modify-headers-search"
                                                        placeholder="Search headers..."
-                                                       class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-brand-teal">
+                                                       class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
                                                 <div id="modify-headers-selection" class="border rounded-lg p-3 bg-blue-50 max-h-80 overflow-y-auto space-y-1" style="max-height: 400px;">
                                                     <p class="text-gray-500 italic text-sm">No headers available</p>
                                                 </div>
@@ -982,7 +963,7 @@
 
                                         <div id="event-edit-buttons" class="flex flex-wrap gap-3 mt-4">
                                             <button onclick="updateEvent()"
-                                                    class="bg-brand-teal text-white px-6 py-2 rounded-lg hover:bg-brand-teal-dark">
+                                                    class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
                                                 Update Event
                                             </button>
                                             <button onclick="cancelModifyEvent()"
@@ -1012,7 +993,7 @@
             <div id="page-record" class="page">
                 <div class="max-w-4xl mx-auto">
                     <div class="bg-white rounded-lg shadow-md p-6">
-                        <h2 id="record-page-title" class="text-2xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
+                        <h2 id="record-page-title" class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                             Record Runs
                             <span class="tooltip">
                                 <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
@@ -1026,7 +1007,7 @@
                         <div class="mb-6">
                             <label class="block text-sm font-medium mb-2">Select Event</label>
                             <select id="record-event-select"
-                                    class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                                    class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
                                     style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
                                 <option value="">Choose an event...</option>
                             </select>
@@ -1038,7 +1019,7 @@
                             <div id="record-teams-list" class="space-y-3"></div>
                             <div class="mt-6 text-center">
                                 <button id="see-results-btn" onclick="goToResults()"
-                                        class="bg-brand-teal text-white px-8 py-3 rounded-lg hover:bg-brand-teal-dark font-semibold text-lg">
+                                        class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 font-semibold text-lg">
                                     See Results →
                                 </button>
                             </div>
@@ -1051,7 +1032,7 @@
             <div id="page-results" class="page">
                 <div class="max-w-4xl mx-auto">
                     <div class="bg-white rounded-lg shadow-md p-3 sm:p-6">
-                        <h2 class="text-xl sm:text-2xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                             View Results
                             <span class="tooltip">
                                 <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
@@ -1065,7 +1046,7 @@
                         <div class="mb-6">
                             <label class="block text-sm font-medium mb-2">Select Event</label>
                             <select id="results-event-select"
-                                    class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                                    class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
                                     style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
                                 <option value="">Choose an event...</option>
                             </select>
@@ -1083,12 +1064,12 @@
             <div id="page-help" class="page">
                 <div class="max-w-5xl mx-auto">
                     <div class="bg-white rounded-lg shadow-md p-6">
-                        <h2 class="text-3xl font-bold text-brand-petrol mb-2">How to Use Round Robin Roping</h2>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">How to Use Round Robin Roping</h2>
                         <p class="text-gray-600 mb-6">A complete guide to managing your team roping events from start to finish</p>
 
                         <!-- What is Round Robin -->
-                        <div class="bg-brand-pale border-l-4 border-brand-teal p-4 mb-6">
-                            <h3 class="font-bold text-lg mb-2 text-brand-petrol">What is Round Robin Format?</h3>
+                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                            <h3 class="font-bold text-lg mb-2 text-blue-900">What is Round Robin Format?</h3>
                             <p class="text-gray-700">
                                 Round Robin means every header will be paired with every heeler exactly once. This ensures fair competition and allows everyone to rope with each other. The app automatically generates all team pairings and tracks their performance throughout the event.
                             </p>
@@ -1097,7 +1078,7 @@
                         <!-- Complete Workflow -->
                         <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
                             <button onclick="toggleHelpSection('workflow')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Complete Workflow: Start to Finish</h3>
+                                <h3 class="text-2xl font-bold text-gray-800">Complete Workflow: Start to Finish</h3>
                                 <svg id="workflow-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
@@ -1107,15 +1088,15 @@
                             <!-- Step 1: Add Ropers -->
                             <div class="mb-6 bg-gray-50 rounded-lg p-5">
                                 <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">1</span>
+                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">1</span>
                                     <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Add Ropers</h4>
+                                        <h4 class="text-xl font-bold text-gray-800 mb-2">Add Ropers</h4>
                                         <p class="text-sm text-gray-600 mb-3">First, add all participants who will be roping at your event.</p>
 
                                         <div class="bg-white p-4 rounded border border-gray-200">
                                             <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
                                             <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#ropers" onclick="router.navigate('ropers')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"Manage Ropers"</a> in the navigation menu</li>
+                                                <li>Click <a href="#ropers" onclick="router.navigate('ropers')" class="font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">"Manage Ropers"</a> in the navigation menu</li>
                                                 <li>In the "Add New Roper" section, enter the roper's name</li>
                                                 <li>Select their position: <span class="font-semibold">Header</span> or <span class="font-semibold">Heeler</span></li>
                                                 <li>Set their skill level (1-10) to help you remember their experience</li>
@@ -1133,15 +1114,15 @@
                             <!-- Step 2: Create Event -->
                             <div class="mb-6 bg-gray-50 rounded-lg p-5">
                                 <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">2</span>
+                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">2</span>
                                     <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Create Event</h4>
+                                        <h4 class="text-xl font-bold text-gray-800 mb-2">Create Event</h4>
                                         <p class="text-sm text-gray-600 mb-3">Set up your event details and select which ropers will participate.</p>
 
                                         <div class="bg-white p-4 rounded border border-gray-200">
                                             <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
                                             <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#events" onclick="router.navigate('events')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"Manage Events"</a> in the navigation menu</li>
+                                                <li>Click <a href="#events" onclick="router.navigate('events')" class="font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">"Manage Events"</a> in the navigation menu</li>
                                                 <li>Choose your <span class="font-semibold">Scoring Type</span> at the top of the form:
                                                     <ul class="list-disc list-inside ml-4 mt-1 text-xs">
                                                         <li><strong>Time:</strong> teams are ranked by run time (lowest wins). Penalties add seconds to the final time.</li>
@@ -1180,15 +1161,15 @@
                             <!-- Step 3: Record Runs -->
                             <div class="mb-6 bg-gray-50 rounded-lg p-5">
                                 <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">3</span>
+                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">3</span>
                                     <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Record Runs</h4>
+                                        <h4 class="text-xl font-bold text-gray-800 mb-2">Record Runs</h4>
                                         <p class="text-sm text-gray-600 mb-3">Enter results as teams complete their runs during the event. The inputs change based on the event's scoring type.</p>
 
                                         <div class="bg-white p-4 rounded border border-gray-200">
                                             <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
                                             <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#record" onclick="router.navigate('record')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"Record Runs"</a> in the navigation menu</li>
+                                                <li>Click <a href="#record" onclick="router.navigate('record')" class="font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">"Record Runs"</a> in the navigation menu</li>
                                                 <li>Select your event from the dropdown — the page title updates to "Record Times" or "Record Points" so you know which mode you're in</li>
                                                 <li>You'll see all teams that need to run, displayed as cards</li>
                                                 <li><strong>For Time events:</strong>
@@ -1224,15 +1205,15 @@
                             <!-- Step 4: View Results -->
                             <div class="mb-6 bg-gray-50 rounded-lg p-5">
                                 <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">4</span>
+                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">4</span>
                                     <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">View Results</h4>
+                                        <h4 class="text-xl font-bold text-gray-800 mb-2">View Results</h4>
                                         <p class="text-sm text-gray-600 mb-3">Check standings, statistics, and individual roper performance.</p>
 
                                         <div class="bg-white p-4 rounded border border-gray-200">
                                             <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
                                             <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#results" onclick="router.navigate('results')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"View Results"</a> in the navigation menu</li>
+                                                <li>Click <a href="#results" onclick="router.navigate('results')" class="font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">"View Results"</a> in the navigation menu</li>
                                                 <li>Select your event from the dropdown</li>
                                                 <li>View the Header and Heeler rankings tables. The columns adapt to the event's scoring type:
                                                     <ul class="list-disc list-inside ml-4 mt-1 text-xs">
@@ -1254,15 +1235,15 @@
                             <!-- Step 5: Complete Event -->
                             <div class="mb-6 bg-gray-50 rounded-lg p-5">
                                 <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">5</span>
+                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-bold">5</span>
                                     <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Complete Event</h4>
+                                        <h4 class="text-xl font-bold text-gray-800 mb-2">Complete Event</h4>
                                         <p class="text-sm text-gray-600 mb-3">Mark the event as finished to keep your event list organized.</p>
 
                                         <div class="bg-white p-4 rounded border border-gray-200">
                                             <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
                                             <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Stay on <a href="#results" onclick="router.navigate('results')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"View Results"</a> (or navigate there if you've left)</li>
+                                                <li>Stay on <a href="#results" onclick="router.navigate('results')" class="font-semibold text-blue-600 hover:text-blue-800 underline cursor-pointer">"View Results"</a> (or navigate there if you've left)</li>
                                                 <li>Make sure your event is selected in the dropdown</li>
                                                 <li>Once all runs are recorded, a green banner will appear at the top</li>
                                                 <li>Click the <span class="font-semibold">"Mark as Completed"</span> button in the banner</li>
@@ -1281,7 +1262,7 @@
                         <!-- Page-by-Page Reference -->
                         <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
                             <button onclick="toggleHelpSection('pageguide')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Page Reference Guide</h3>
+                                <h3 class="text-2xl font-bold text-gray-800">Page Reference Guide</h3>
                                 <svg id="pageguide-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
@@ -1348,7 +1329,7 @@
                         <!-- FAQs -->
                         <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
                             <button onclick="toggleHelpSection('faqs')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Frequently Asked Questions</h3>
+                                <h3 class="text-2xl font-bold text-gray-800">Frequently Asked Questions</h3>
                                 <svg id="faqs-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
@@ -1444,7 +1425,7 @@
                         <!-- Tips -->
                         <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
                             <button onclick="toggleHelpSection('tips')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Pro Tips</h3>
+                                <h3 class="text-2xl font-bold text-gray-800">Pro Tips</h3>
                                 <svg id="tips-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
@@ -1477,7 +1458,7 @@
         </main>
 
         <!-- Footer -->
-        <footer class="bg-brand-petrol text-white py-4 mt-6">
+        <footer class="bg-gray-800 text-white py-4 mt-6">
             <div class="container mx-auto px-2 sm:px-4 text-center">
                 <p class="text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
                     <span class="flex items-center">
@@ -1505,7 +1486,7 @@
                     Cancel
                 </button>
                 <button id="confirm-modal-confirm"
-                        class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark transition-colors">
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                     Confirm
                 </button>
             </div>
@@ -1528,13 +1509,13 @@
                 <div>
                     <label class="block text-sm font-medium mb-1">Name</label>
                     <input type="text" id="modal-roper-name" required
-                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal"
+                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                            placeholder="Enter roper name">
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">Position</label>
                     <select id="modal-roper-position" required
-                            class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
+                            class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
                             style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
                         <option value="header">Header</option>
                         <option value="heeler">Heeler</option>
@@ -1543,7 +1524,7 @@
                 <div>
                     <label class="block text-sm font-medium mb-1">Skill Level (1-10)</label>
                     <input type="number" id="modal-roper-skill" min="1" max="10" value="5" required
-                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                 </div>
 
                 <p id="modal-roper-error" class="hidden text-sm text-red-600"></p>
@@ -1554,7 +1535,7 @@
                         Cancel
                     </button>
                     <button type="submit"
-                            class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark transition-colors">
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                         Add Roper
                     </button>
                 </div>
@@ -1656,7 +1637,7 @@
                     Close
                 </button>
                 <button onclick="copyParticipantsList()"
-                        class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark transition-colors flex items-center gap-2">
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                     </svg>
@@ -1667,14 +1648,14 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/app/js/db.js?v=20261201-3"></script>
-    <script src="/app/js/router.js?v=20261201-3"></script>
-    <script src="/app/js/app.js?v=20261201-3"></script>
-    <script src="/app/js/pages/home.js?v=20261201-3"></script>
-    <script src="/app/js/pages/ropers.js?v=20261201-3"></script>
-    <script src="/app/js/pages/events.js?v=20261201-3"></script>
-    <script src="/app/js/pages/record.js?v=20261201-3"></script>
-    <script src="/app/js/pages/results.js?v=20261201-3"></script>
+    <script src="/app/js/db.js?v=20261202-1"></script>
+    <script src="/app/js/router.js?v=20261202-1"></script>
+    <script src="/app/js/app.js?v=20261202-1"></script>
+    <script src="/app/js/pages/home.js?v=20261202-1"></script>
+    <script src="/app/js/pages/ropers.js?v=20261202-1"></script>
+    <script src="/app/js/pages/events.js?v=20261202-1"></script>
+    <script src="/app/js/pages/record.js?v=20261202-1"></script>
+    <script src="/app/js/pages/results.js?v=20261202-1"></script>
 
     <!-- Sidebar Navigation Toggle -->
     <script>

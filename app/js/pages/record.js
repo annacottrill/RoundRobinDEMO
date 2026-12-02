@@ -137,19 +137,19 @@ async function displayTeamsForRecording(eventId) {
 
         // Add progress indicator at the top (sticky)
         let progressHtml = `
-            <div class="sticky top-0 z-10 mb-4 p-4 bg-brand-pale rounded-lg border border-brand-teal/40 shadow-md">
+            <div class="sticky top-0 z-10 mb-4 p-4 bg-blue-50 rounded-lg border border-blue-300 shadow-md">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-lg font-semibold text-brand-petrol">Recording Progress</h3>
-                        <p class="text-sm text-brand-teal">${completedCount} of ${totalRuns} runs completed</p>
+                        <h3 class="text-lg font-semibold text-blue-900">Recording Progress</h3>
+                        <p class="text-sm text-blue-700">${completedCount} of ${totalRuns} runs completed</p>
                     </div>
                     <div class="text-right">
-                        <div class="text-3xl font-bold text-brand-petrol">${completedCount}/${totalRuns}</div>
-                        <div class="text-sm text-brand-teal">${totalRuns > 0 ? Math.round((completedCount / totalRuns) * 100) : 0}%</div>
+                        <div class="text-3xl font-bold text-blue-900">${completedCount}/${totalRuns}</div>
+                        <div class="text-sm text-blue-700">${totalRuns > 0 ? Math.round((completedCount / totalRuns) * 100) : 0}%</div>
                     </div>
                 </div>
-                <div class="mt-3 w-full bg-brand-pale rounded-full h-2">
-                    <div class="bg-brand-teal h-2 rounded-full transition-all duration-300" style="width: ${totalRuns > 0 ? (completedCount / totalRuns) * 100 : 0}%"></div>
+                <div class="mt-3 w-full bg-blue-200 rounded-full h-2">
+                    <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: ${totalRuns > 0 ? (completedCount / totalRuns) * 100 : 0}%"></div>
                 </div>
             </div>
         `;
@@ -254,7 +254,7 @@ function renderTimeRunCard(run, index, isEditing, penalties) {
                     ${run.completed && !isEditing ? `
                         <div class="flex gap-2">
                             <button onclick="editRunTime(${run.id})"
-                                    class="px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark text-sm">
+                                    class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">
                                 Edit
                             </button>
                             <button onclick="markForRerun(${run.id})"
@@ -273,7 +273,7 @@ function renderTimeRunCard(run, index, isEditing, penalties) {
                                        placeholder="0.00"
                                        value="${isEditing && run.rawTime ? run.rawTime : ''}"
                                        oninput="calculateFinalTime(${run.id})"
-                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                             </div>
                             ${isEditing ? `
                                 <button onclick="saveEditedTime(${run.id})"
@@ -302,7 +302,7 @@ function renderTimeRunCard(run, index, isEditing, penalties) {
                         <div class="flex flex-col sm:flex-row gap-3 px-2">
                             ${penaltyCheckboxes}
                         </div>
-                        <div id="final-time-${run.id}" class="text-sm font-semibold text-brand-teal px-2 ${isEditing && !isNoTime ? '' : 'hidden'}">
+                        <div id="final-time-${run.id}" class="text-sm font-semibold text-blue-600 px-2 ${isEditing && !isNoTime ? '' : 'hidden'}">
                             Final Time: <span id="final-time-value-${run.id}">${isEditing && !isNoTime ? app.formatTime(run.time) : '0.00'}</span>s
                         </div>
                     </div>
@@ -351,14 +351,14 @@ function renderPointsRunCard(run, index, isEditing, pointsTracking) {
                     <input type="number" id="header-points-${run.id}" step="1" min="0"
                            placeholder="0"
                            value="${isEditing && run.headerPoints != null ? run.headerPoints : ''}"
-                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium mb-1">Heeler Points</label>
                     <input type="number" id="heeler-points-${run.id}" step="1" min="0"
                            placeholder="0"
                            value="${isEditing && run.heelerPoints != null ? run.heelerPoints : ''}"
-                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
         `
@@ -368,7 +368,7 @@ function renderPointsRunCard(run, index, isEditing, pointsTracking) {
                 <input type="number" id="points-${run.id}" step="1" min="0"
                        placeholder="0"
                        value="${isEditing && run.points != null ? run.points : ''}"
-                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
+                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
             </div>
         `;
 
@@ -425,7 +425,7 @@ function renderPointsRunCard(run, index, isEditing, pointsTracking) {
                 ${run.completed && !isEditing ? `
                     <div class="flex gap-2">
                         <button onclick="editRunTime(${run.id})"
-                                class="px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark text-sm">
+                                class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">
                             Edit
                         </button>
                         <button onclick="markForRerun(${run.id})"
