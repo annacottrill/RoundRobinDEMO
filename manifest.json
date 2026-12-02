@@ -2,10 +2,12 @@
   "name": "Round Robin Roping Manager",
   "short_name": "RR Roping",
   "description": "Team Roping Round Robin Event Manager - Works Offline",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/app/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#F8FAFC",
+  "theme_color": "#18343E",
   "orientation": "portrait-primary",
   "icons": [
     {

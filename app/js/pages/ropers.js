@@ -71,7 +71,7 @@ async function displayRopers(searchTerm = '') {
                 </div>
                 <div class="flex gap-2">
                     <button onclick="editRoper(${roper.id})"
-                            class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">
+                            class="px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark text-sm">
                         Edit
                     </button>
                     <button onclick="deleteRoper(${roper.id}, '${roper.name}')"

@@ -91,7 +91,7 @@ async function loadRecentEvents() {
                     </div>
                     <div class="text-right">
                         <span class="inline-block px-3 py-1 rounded-full text-sm ${
-                            event.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+                            event.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-brand-pale text-brand-petrol'
                         }">
                             ${event.status === 'completed' ? 'Completed' : 'Active'}
                         </span>

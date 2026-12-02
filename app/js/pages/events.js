@@ -130,7 +130,7 @@ async function loadRopersForSelection(headerSearch = '', heelerSearch = '') {
                 <label class="flex items-center gap-2 p-2 rounded bg-blue-100 cursor-pointer transition-colors font-semibold mb-2">
                     <input type="checkbox" id="select-all-headers"
                            onchange="toggleSelectAll('headers')"
-                           class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                           class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-brand-teal">
                     <span class="flex-grow text-sm">
                         Select All Headers
                     </span>
@@ -141,7 +141,7 @@ async function loadRopersForSelection(headerSearch = '', heelerSearch = '') {
                 return `
                     <label class="flex items-center gap-2 p-2 rounded hover:bg-blue-100 cursor-pointer transition-colors">
                         <input type="checkbox" name="event-roper" value="${roper.id}" data-position="header"
-                               class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 event-header-checkbox" ${isChecked}>
+                               class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-brand-teal event-header-checkbox" ${isChecked}>
                         <span class="flex-grow text-sm">
                             ${roper.name}
                         </span>
@@ -548,9 +548,9 @@ async function loadEventForModification(eventId) {
             statusBadge.className = 'inline-block px-3 py-1 rounded-full text-sm bg-green-100 text-green-800';
             statusBadge.textContent = 'Completed';
             toggleBtn.textContent = 'Mark as Active';
-            toggleBtn.className = 'px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-sm font-medium';
+            toggleBtn.className = 'px-4 py-2 rounded-lg bg-brand-teal text-white hover:bg-brand-teal-dark text-sm font-medium';
         } else {
-            statusBadge.className = 'inline-block px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800';
+            statusBadge.className = 'inline-block px-3 py-1 rounded-full text-sm bg-brand-pale text-brand-petrol';
             statusBadge.textContent = 'Active';
             toggleBtn.textContent = 'Mark as Completed';
             toggleBtn.className = 'px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 text-sm font-medium';
@@ -615,7 +615,7 @@ async function loadEventForModification(eventId) {
                 <label class="flex items-center gap-2 p-2 rounded bg-blue-100 cursor-pointer transition-colors font-semibold mb-2">
                     <input type="checkbox" id="modify-select-all-headers"
                            onchange="toggleModifySelectAll('headers')"
-                           class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                           class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-brand-teal">
                     <span class="flex-grow text-sm">
                         Select All Headers
                     </span>
@@ -627,7 +627,7 @@ async function loadEventForModification(eventId) {
                 return `
                     <label class="flex items-center gap-2 p-2 rounded hover:bg-blue-100 cursor-pointer transition-colors">
                         <input type="checkbox" name="modify-roper" value="${roper.id}" ${isChecked}
-                               class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                               class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-brand-teal">
                         <span class="flex-grow text-sm ${labelClass}">
                             ${roper.name}${deletedLabel}
                         </span>
@@ -1111,8 +1111,8 @@ function addPenalty() {
     const penaltyItem = document.createElement('div');
     penaltyItem.className = 'penalty-item flex gap-2 items-center';
     penaltyItem.innerHTML = `
-        <input type="text" class="penalty-name flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Penalty name">
-        <input type="number" class="penalty-seconds w-24 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Seconds" value="5" min="0" step="0.01">
+        <input type="text" class="penalty-name flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal" placeholder="Penalty name">
+        <input type="number" class="penalty-seconds w-24 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal" placeholder="Seconds" value="5" min="0" step="0.01">
         <button type="button" onclick="removePenalty(this)" class="px-2 py-2 text-red-600 hover:text-red-800">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -1158,8 +1158,8 @@ function addModifyPenalty() {
     const penaltyItem = document.createElement('div');
     penaltyItem.className = 'penalty-item flex gap-1 sm:gap-2 items-center';
     penaltyItem.innerHTML = `
-        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Penalty">
-        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Sec" value="5" min="0" step="0.01">
+        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Penalty">
+        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Sec" value="5" min="0" step="0.01">
         <button type="button" onclick="removeModifyPenalty(this)" class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>

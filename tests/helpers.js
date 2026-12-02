@@ -3,12 +3,12 @@
 const { expect } = require('@playwright/test');
 
 /**
- * Open the app on a page (hash route) and wait until the router has shown it.
+ * Open the app (served at /app/) on a page (hash route) and wait until the router has shown it.
  * @param {import('@playwright/test').Page} page
  * @param {string} route - home | ropers | events | record | results | help
  */
 async function openApp(page, route = 'home') {
-    await page.goto(`/#${route}`);
+    await page.goto(`/app/#${route}`);
     // #page-home is marked active in the static HTML, so wait for the router itself:
     // it only initialises once IndexedDB is open and every page script has loaded.
     await page.waitForFunction((r) => window.router && window.router.currentPage === r, route);

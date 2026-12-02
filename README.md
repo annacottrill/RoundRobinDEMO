@@ -22,21 +22,24 @@ A Progressive Web App for managing team roping round robin events. Works complet
 
 ```
 roundrobin/
-├── index.html              # Main HTML file with all page layouts
-├── manifest.json           # PWA manifest for installation
-├── sw.js                   # Service Worker for offline functionality
+├── index.html              # Marketing landing page (served at /)
+├── manifest.json           # PWA manifest for installation (start_url is /app/)
+├── sw.js                   # Service Worker for offline functionality (covers the whole site)
 ├── icons/                  # PWA icons (various sizes)
 │   └── (icon files)
-├── js/
-│   ├── db.js              # IndexedDB schema and database helpers
-│   ├── router.js          # Client-side routing
-│   ├── app.js             # Main application logic
-│   └── pages/
-│       ├── home.js        # Dashboard/home page
-│       ├── ropers.js      # Manage ropers functionality
-│       ├── events.js      # Create events and generate pairings
-│       ├── record.js      # Record run times
-│       └── results.js     # View results and standings
+├── app/                    # The app itself (served at /app/)
+│   ├── index.html          # App HTML with all page layouts
+│   └── js/
+│       ├── db.js           # IndexedDB schema and database helpers
+│       ├── router.js       # Client-side routing
+│       ├── app.js          # Main application logic
+│       └── pages/
+│           ├── home.js     # Dashboard/home page
+│           ├── ropers.js   # Manage ropers functionality
+│           ├── events.js   # Create events and generate pairings
+│           ├── record.js   # Record run times
+│           └── results.js  # View results and standings
+├── tests/                  # Playwright end-to-end tests (npm test)
 └── README.md              # This file
 ```
 
@@ -64,7 +67,7 @@ python3 -m http.server 8000
 python -m SimpleHTTPServer 8000
 ```
 
-Then open your browser to: `http://localhost:8000`
+Then open your browser to: `http://localhost:8000` (landing page) or `http://localhost:8000/app/` (the app)
 
 #### Option 2: Using Node.js http-server
 
@@ -81,7 +84,7 @@ cd roundrobin
 http-server -p 8000
 ```
 
-Then open your browser to: `http://localhost:8000`
+Then open your browser to: `http://localhost:8000` (landing page) or `http://localhost:8000/app/` (the app)
 
 #### Option 3: Using PHP's Built-in Server
 
@@ -95,7 +98,7 @@ cd roundrobin
 php -S localhost:8000
 ```
 
-Then open your browser to: `http://localhost:8000`
+Then open your browser to: `http://localhost:8000` (landing page) or `http://localhost:8000/app/` (the app)
 
 #### Option 4: Using VS Code Live Server Extension
 
@@ -221,9 +224,9 @@ All modern browsers with Service Worker and IndexedDB support.
 
 ### Adding New Features
 
-1. **Database Changes**: Modify `js/db.js` to add new tables or fields
-2. **UI Changes**: Edit `index.html` for layout changes
-3. **Page Logic**: Create or modify files in `js/pages/` for page-specific functionality
+1. **Database Changes**: Modify `app/js/db.js` to add new tables or fields
+2. **UI Changes**: Edit `app/index.html` for app layout changes (`index.html` is the landing page)
+3. **Page Logic**: Create or modify files in `app/js/pages/` for page-specific functionality
 4. **Service Worker**: Update `sw.js` and increment `CACHE_NAME` when modifying assets
 
 ### Debugging
