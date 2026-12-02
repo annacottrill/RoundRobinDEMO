@@ -25,3 +25,10 @@ build/
 
 # Screenshot placeholders (optional)
 screenshots/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+tests/.cache/

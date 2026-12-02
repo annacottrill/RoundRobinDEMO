@@ -201,7 +201,11 @@ const app = {
      */
     formatDate(date) {
         if (!date) return 'N/A';
-        const d = new Date(date);
+        // Date-only strings ("YYYY-MM-DD") must be parsed as local time; new Date(str)
+        // treats them as UTC midnight, which shows the previous day west of UTC.
+        const d = (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date))
+            ? this.parseLocalDate(date)
+            : new Date(date);
         return d.toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'short',
