@@ -8,6 +8,7 @@
         // Send people into the app instead of the marketing page when:
         //  - they open the installed app (older installs start at "/"), or
         //  - they follow an old bookmark like "/#record" from before the app moved to /app/.
+        // The landing page's own section links (#features, #pricing, ...) are not in this list.
         (function () {
             var appRoutes = ['#home', '#ropers', '#events', '#record', '#results', '#help'];
             var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -19,204 +20,646 @@
     </script>
 
     <!-- BRAND: product name, tagline and theme color -->
-    <title>Round Robin Roping: team roping round robins made easy</title>
-    <meta name="description" content="Run team roping round robins from your phone. Automatic pairings, times and penalties, live rankings. Works offline at the arena.">
+    <title>Round Robin Roping | Less paperwork. More roping.</title>
+    <meta name="description" content="Automatic draws, simple scoring and instant results. Everything you need to run your next round robin.">
     <meta name="theme-color" content="#18343E">
 
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="preload" href="/assets/fonts/asap-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 
     <style>
+        /* ===== FONTS =====
+           Self-hosted from Google Fonts (latin subset). Both are SIL Open Font License 1.1;
+           license texts are in /assets/fonts/. Baseline choice, may be swapped later. */
+        @font-face {
+            font-family: 'Asap Condensed';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: url('/assets/fonts/asap-condensed-700-latin.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url('/assets/fonts/inter-latin-variable.woff2') format('woff2');
+        }
+
         /* ===== BRAND TOKENS =====
-           Approved palette. Change colors here only. Product name is marked with BRAND comments. */
+           Approved palette. Change colors here only. */
         :root {
             --brand-petrol: #18343E;        /* primary: navigation, dark backgrounds, headings */
             --brand-teal: #356773;          /* secondary: buttons, active states */
-            --brand-teal-dark: #2A525C;     /* hover for teal buttons (darkened Muted Teal) */
             --brand-pale: #DCE8EB;          /* supporting: information panels, subtle highlights */
             --brand-white: #F8FAFC;         /* neutral base: page background */
             --brand-copper: #B86A44;        /* accent: brand details and calls to action */
-            --brand-copper-dark: #9E5A39;   /* hover for copper buttons (darkened Copper) */
+
+            /* NOTE (approved by owner 2026-12-01): white on Copper is 4.05:1, which passes WCAG AA
+               only for large bold text. Large CTAs (>= 19px bold) use Copper. Small buttons and
+               hover states use this darker copper instead (5.28:1, passes at any size). */
+            --brand-copper-accessible: #9E5A39;
+            --brand-copper-accessible-hover: #874C30;
 
             /* Neutrals (not part of the palette) */
-            --ink: #1f2937;                 /* body text */
-            --muted: #4b5563;               /* secondary text */
-            --surface: #ffffff;             /* cards */
-            --border: #e5e7eb;
-            --radius: 12px;
-            --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --ink: #1f2937;
+            --muted: #4b5563;
+            --surface: #ffffff;
+            --border: #d5e1e5;
+            --radius: 10px;
+            --header-h: 72px;
+            --font-heading: 'Asap Condensed', 'Arial Narrow', system-ui, sans-serif;
+            --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         }
 
         * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
         body {
             margin: 0;
-            font-family: var(--font);
+            font-family: var(--font-body);
+            font-size: 1rem;
             color: var(--ink);
             background: var(--brand-white);
             line-height: 1.6;
+            overflow-x: hidden;
         }
+        img { max-width: 100%; display: block; }
         a { color: var(--brand-teal); }
-        h1, h2, h3 { color: var(--brand-petrol); }
-        .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-
-        header.site {
-            border-top: 4px solid var(--brand-copper);
-            border-bottom: 1px solid var(--border);
-        }
-        header.site .wrap {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 64px;
-            gap: 16px;
-        }
-        .wordmark { font-weight: 700; font-size: 1.125rem; color: var(--brand-petrol); text-decoration: none; }
-
-        /* Call-to-action button. White on copper is 4.05:1, which only meets WCAG AA
-           for large bold text, so keep this at >= 19px bold. */
-        .btn {
-            display: inline-block;
-            padding: 12px 28px;
-            border-radius: var(--radius);
-            font-size: 1.1875rem;
+        h1, h2, h3 {
+            font-family: var(--font-heading);
             font-weight: 700;
+            font-style: normal;
+            color: var(--brand-petrol);
+            line-height: 1.1;
+            margin: 0;
+        }
+        h2 { font-size: clamp(2rem, 4.5vw, 2.75rem); text-transform: uppercase; letter-spacing: 0.01em; }
+        h3 { font-size: 1.375rem; }
+        :focus-visible { outline: 3px solid var(--brand-copper); outline-offset: 3px; }
+        section[id] { scroll-margin-top: calc(var(--header-h) + 3px); }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+        .eyebrow {
+            display: block;
+            font-family: var(--font-body);
+            font-size: 0.8125rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--brand-teal);
+            margin-bottom: 8px;
+        }
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+        }
+        .skip-link {
+            position: absolute; left: 16px; top: -100px; z-index: 100;
+            background: var(--surface); color: var(--brand-petrol);
+            padding: 8px 16px; border-radius: var(--radius); font-weight: 600;
+        }
+        .skip-link:focus { top: 12px; }
+
+        /* Development-only placeholders. Every element with data-placeholder must be replaced
+           with real content before this branch is merged (see plans/MARKETING_SITE_LAUNCH.md). */
+        [data-placeholder] { position: relative; }
+        .placeholder-tag {
+            position: absolute; top: 12px; left: 12px; z-index: 2;
+            background: rgba(0, 0, 0, 0.55); color: #ffffff;
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+            padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 10px 26px;
+            border-radius: var(--radius);
+            border: 2px solid transparent;
+            font-family: var(--font-heading);
+            font-size: 1.3125rem;          /* 21px bold: large text, so Copper passes AA */
+            font-weight: 700;
+            line-height: 1.1;
             text-decoration: none;
-            background: var(--brand-copper);
+            text-align: center;
+            transition: background-color 150ms, color 150ms, border-color 150ms;
+        }
+        .btn-primary { background: var(--brand-copper); color: #ffffff; }
+        .btn-primary:hover { background: var(--brand-copper-accessible); }
+        .btn-outline { border-color: #ffffff; color: #ffffff; background: transparent; }
+        .btn-outline:hover { background: #ffffff; color: var(--brand-petrol); }
+        .btn-teal { background: var(--brand-teal); color: #ffffff; }
+        .btn-teal:hover { background: var(--brand-petrol); }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+        /* ===== HEADER ===== */
+        .site-header {
+            position: sticky; top: 0; z-index: 50;
+            background: var(--brand-petrol);
+            border-bottom: 3px solid var(--brand-copper);
+        }
+        .site-header .wrap {
+            display: flex; align-items: center; gap: 16px;
+            min-height: var(--header-h);
+        }
+        /* The approved logo has dark lettering, so it sits on a light bubble until a
+           dark-background version is supplied. Use the logo file exactly as supplied. */
+        .logo-bubble {
+            display: inline-flex; align-items: center;
+            background: var(--brand-white);
+            border-radius: 999px;
+            padding: 6px 18px 6px 12px;
+            flex-shrink: 0;
+        }
+        .logo-bubble img { height: 40px; width: auto; }
+        .site-nav { margin-left: auto; display: flex; align-items: center; gap: 28px; }
+        .nav-links { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+        .nav-links a {
+            color: #ffffff; text-decoration: none; font-weight: 500; font-size: 0.9375rem;
+            padding: 6px 0; border-bottom: 2px solid transparent;
+        }
+        .nav-links a:hover { border-bottom-color: var(--brand-copper); }
+        .nav-ctas { display: flex; gap: 10px; }
+        .nav-ctas .btn { min-height: 42px; padding: 6px 18px; font-size: 1.0625rem; }
+        /* Small button, so use the accessible copper (see brand token note). */
+        .nav-ctas .btn-primary { background: var(--brand-copper-accessible); }
+        .nav-ctas .btn-primary:hover { background: var(--brand-copper-accessible-hover); }
+        .menu-toggle {
+            display: none;
+            margin-left: 8px;
+            width: 44px; height: 44px;
+            background: transparent; border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius); color: #ffffff; cursor: pointer;
+            align-items: center; justify-content: center;
+        }
+        .mobile-start { display: none; }
+
+        @media (max-width: 920px) {
+            .logo-bubble img { height: 34px; }
+            .menu-toggle { display: inline-flex; }
+            .mobile-start { display: inline-flex; margin-left: auto; min-height: 44px; padding: 6px 14px; font-size: 1rem;
+                background: var(--brand-copper-accessible); }
+            .site-nav {
+                display: none;
+                position: absolute; top: 100%; left: 0; right: 0;
+                flex-direction: column; align-items: stretch; gap: 16px;
+                background: var(--brand-petrol);
+                padding: 8px 16px 20px;
+                border-bottom: 3px solid var(--brand-copper);
+            }
+            .site-nav.open { display: flex; }
+            .nav-links { flex-direction: column; gap: 0; }
+            .nav-links a { display: block; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+            .nav-ctas { flex-direction: column; }
+            .nav-ctas .btn-primary { display: none; } /* Start Free is already in the bar */
+            .nav-ctas .btn { min-height: 48px; }
+        }
+        @media (max-width: 380px) {
+            .logo-bubble { padding: 5px 12px 5px 8px; }
+            .logo-bubble img { height: 28px; }
+        }
+
+        /* ===== HERO =====
+           Arena photo with a dark overlay. Until a permission-cleared photo is supplied, the
+           .hero-media block is a labelled placeholder. To add the photo, replace the placeholder
+           div with: <img class="hero-photo" src="/assets/img/hero.jpg" alt="" width="1920" height="1080"> */
+        .hero {
+            position: relative;
             color: #ffffff;
-            transition: background-color 150ms;
+            background: var(--brand-petrol);
+            overflow: hidden;
         }
-        .btn:hover, .btn:focus-visible { background: var(--brand-copper-dark); }
-        /* Smaller buttons use teal, which has enough contrast at any size. */
-        .btn-small { padding: 8px 16px; font-size: 0.9375rem; font-weight: 600; background: var(--brand-teal); }
-        .btn-small:hover, .btn-small:focus-visible { background: var(--brand-teal-dark); }
-
-        .hero { padding: 72px 0 64px; text-align: center; background: var(--brand-petrol); }
-        .hero h1 { color: #ffffff; }
+        .hero-media {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 75% 40%, rgba(53, 103, 115, 0.85), transparent 60%),
+                linear-gradient(135deg, #1e3f4a 0%, var(--brand-petrol) 60%);
+        }
+        .hero-media .placeholder-tag { top: auto; bottom: 16px; left: auto; right: 16px; }
+        .hero-photo { width: 100%; height: 100%; object-fit: cover; }
+        .hero::after {
+            /* readable dark overlay, strongest behind the text */
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(24, 52, 62, 0.92) 0%, rgba(24, 52, 62, 0.65) 55%, rgba(24, 52, 62, 0.25) 100%);
+        }
+        .hero .wrap { position: relative; z-index: 1; padding-top: 88px; padding-bottom: 88px; }
         .hero h1 {
-            font-size: clamp(2rem, 6vw, 3.25rem);
-            line-height: 1.15;
-            margin: 0 auto 16px;
-            max-width: 18ch;
+            color: #ffffff;
+            font-size: clamp(3rem, 9vw, 5.5rem);
+            line-height: 0.95;
+            text-transform: uppercase;
+            max-width: 11ch;
+            margin-bottom: 20px;
         }
-        .hero p {
-            font-size: 1.125rem;
-            color: var(--brand-pale);
-            margin: 0 auto 32px;
-            max-width: 46ch;
-        }
-        .hero .note { font-size: 0.875rem; margin: 16px auto 0; }
+        .hero-lede { font-size: clamp(1.0625rem, 2.2vw, 1.25rem); max-width: 34rem; margin: 0 0 28px; color: #ffffff; }
+        .hero-note { margin: 18px 0 0; font-size: 0.9375rem; color: var(--brand-pale); }
 
-        .features { background: var(--brand-pale); padding: 64px 0; }
-        .features h2 { text-align: center; font-size: 1.75rem; margin: 0 0 40px; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
+        /* ===== HOW IT WORKS ===== */
+        .how { padding: 72px 0 64px; text-align: center; }
+        .section-head { display: flex; align-items: center; justify-content: center; gap: 24px; }
+        .section-head::before, .section-head::after {
+            content: ''; flex: 0 1 140px; height: 2px; background: var(--brand-petrol); opacity: 0.8;
         }
-        .card {
+        .steps {
+            list-style: none; margin: 48px 0 0; padding: 0;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+            counter-reset: step;
+        }
+        .step { position: relative; padding: 0 8px; }
+        .step-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
+        .step-num {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--brand-petrol); color: #ffffff;
+            font-family: var(--font-heading); font-size: 1.375rem;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .step-icon { width: 40px; height: 40px; color: var(--brand-teal); }
+        .step h3 { font-size: 1.625rem; text-transform: uppercase; margin-bottom: 8px; }
+        .step p { margin: 0 auto; max-width: 18rem; color: var(--muted); }
+        .step + .step::before {
+            /* arrow between steps on wide screens */
+            content: '\2192'; position: absolute; left: -26px; top: 68px;
+            font-size: 1.75rem; color: var(--brand-petrol);
+        }
+        .how-footnote { margin: 40px 0 0; font-weight: 600; color: var(--brand-petrol); }
+        @media (max-width: 760px) {
+            .steps { grid-template-columns: 1fr; gap: 36px; }
+            .step + .step::before { content: none; }
+        }
+
+        /* ===== FEATURES ===== */
+        .features { background: var(--brand-pale); padding: 72px 0; }
+        .features .wrap {
+            display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 56px; align-items: center;
+        }
+        .app-frame {
+            margin: 0;
+            background: var(--surface);
+            border-radius: 14px;
+            box-shadow: 0 24px 48px -16px rgba(24, 52, 62, 0.45);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .app-frame-bar { display: flex; gap: 6px; padding: 10px 14px; background: #e8eef0; }
+        .app-frame-bar span { width: 10px; height: 10px; border-radius: 50%; background: #b8c6cb; }
+        .app-frame img { width: 100%; height: auto; }
+        .app-caption { font-size: 0.8125rem; color: var(--muted); margin-top: 10px; text-align: center; }
+        .features-copy h2 { margin-bottom: 28px; }
+        .feature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+        .feature-list li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
+        .feature-list svg { width: 26px; height: 26px; color: var(--brand-teal); margin-top: 1px; }
+        .feature-list strong { color: var(--brand-petrol); }
+        @media (max-width: 900px) {
+            .features .wrap { grid-template-columns: 1fr; gap: 40px; }
+            .features-copy { order: -1; }
+        }
+
+        /* ===== PRICING ===== */
+        .pricing { background: var(--brand-petrol); color: #ffffff; padding: 72px 0; }
+        .pricing-head { text-align: center; margin-bottom: 40px; }
+        .pricing h2 { color: #ffffff; margin-bottom: 12px; }
+        .pricing .eyebrow { color: var(--brand-pale); }
+        .pricing-head p { margin: 0; font-size: 1.125rem; color: var(--brand-pale); }
+        .price-panels {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;
+            max-width: 860px; margin: 0 auto;
+        }
+        .price-panel {
+            background: var(--surface); color: var(--ink);
+            border-radius: 14px; padding: 32px 28px;
+            display: flex; flex-direction: column; align-items: flex-start;
+            border-top: 6px solid var(--brand-teal);
+        }
+        .price-panel.featured { border-top-color: var(--brand-copper); }
+        .price-label { font-family: var(--font-heading); font-size: 1.5rem; color: var(--brand-petrol); }
+        .price-amount {
+            font-family: var(--font-heading); font-weight: 700;
+            font-size: 3.5rem; line-height: 1; margin: 8px 0 14px; color: var(--brand-petrol);
+        }
+        .price-amount small { font-size: 1.5rem; }
+        .price-panel.featured .price-amount { color: var(--brand-copper); } /* large text: 3.9:1 passes AA large */
+        .price-panel p { margin: 0 0 24px; color: var(--muted); flex-grow: 1; }
+        .pricing-demo { text-align: center; margin: 32px 0 0; color: var(--brand-pale); }
+        .pricing-demo a { color: #ffffff; font-weight: 600; }
+        @media (max-width: 680px) { .price-panels { grid-template-columns: 1fr; } }
+
+        /* ===== ABOUT ===== */
+        .about { padding: 80px 0; }
+        .about .wrap {
+            display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+            gap: 56px; align-items: center;
+        }
+        .about h2 { margin-bottom: 24px; }
+        .about p { margin: 0 0 16px; font-size: 1.0625rem; }
+        .about p:last-child { margin-bottom: 0; }
+        .founder { margin: 0; width: 100%; max-width: 340px; justify-self: center; }
+        /* To add the founder photo, replace .founder-photo div with:
+           <img class="founder-photo" src="/assets/img/founder.jpg" alt="Anna, founder of Round Robin Roping" width="800" height="1000"> */
+        .founder-photo {
+            width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; object-fit: cover;
+            background: linear-gradient(160deg, var(--brand-pale), #b9cdd3);
+        }
+        .founder figcaption { margin-top: 12px; font-weight: 600; color: var(--brand-petrol); }
+        @media (max-width: 860px) {
+            .about .wrap { grid-template-columns: 1fr; gap: 36px; }
+            .founder { max-width: 320px; justify-self: start; }
+        }
+
+        /* ===== FAQ ===== */
+        .faq { padding: 0 0 80px; }
+        .faq .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 40px; }
+        .faq-list { display: grid; gap: 10px; }
+        .faq details {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 24px;
         }
-        .card h3 { margin: 0 0 8px; font-size: 1.125rem; }
-        .card p { margin: 0; color: var(--muted); }
-
-        .steps { padding: 64px 0; }
-        .steps h2 { text-align: center; font-size: 1.75rem; margin: 0 0 32px; }
-        .steps ol {
-            max-width: 560px;
-            margin: 0 auto;
-            padding-left: 1.25rem;
+        .faq summary {
+            list-style: none; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            padding: 16px 20px; font-weight: 600; color: var(--brand-petrol);
         }
-        .steps li { margin-bottom: 12px; }
-        .steps li strong { display: block; }
+        .faq summary::-webkit-details-marker { display: none; }
+        .faq summary::after {
+            content: '+'; font-size: 1.5rem; line-height: 1; font-weight: 400; color: var(--brand-teal); flex-shrink: 0;
+        }
+        .faq details[open] summary::after { content: '\2212'; }
+        .faq details[open] { border-color: var(--brand-teal); }
+        .faq details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
+        @media (max-width: 760px) { .faq .wrap { grid-template-columns: 1fr; gap: 24px; } }
 
-        .cta { text-align: center; padding: 0 0 72px; }
-        .cta h2 { font-size: 1.5rem; margin: 0 0 20px; }
+        /* ===== CLOSING CTA ===== */
+        .closing {
+            position: relative; overflow: hidden;
+            background: var(--brand-petrol); color: #ffffff;
+            padding: 80px 0; text-align: center;
+        }
+        .closing::before, .closing::after {
+            /* copper corner accents, like the mockup */
+            content: ''; position: absolute; width: 140px; height: 100%; top: 0;
+            background: var(--brand-copper);
+        }
+        .closing::before { left: -110px; transform: skewX(-18deg); }
+        .closing::after { right: -110px; transform: skewX(-18deg); }
+        .closing .wrap { position: relative; z-index: 1; }
+        .closing h2 { color: #ffffff; margin-bottom: 16px; }
+        .closing p { max-width: 36rem; margin: 0 auto 32px; font-size: 1.125rem; color: var(--brand-pale); }
+        .closing .btn-row { justify-content: center; }
+        @media (max-width: 600px) { .closing::before, .closing::after { width: 40px; } .closing::before { left: -36px; } .closing::after { right: -36px; } }
 
-        footer.site {
-            border-top: 1px solid var(--border);
-            padding: 24px 0;
-            color: var(--muted);
-            font-size: 0.875rem;
-            text-align: center;
+        /* ===== FOOTER ===== */
+        .site-footer { background: #10252c; color: var(--brand-pale); padding: 28px 0; font-size: 0.875rem; }
+        .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+        .footer-links { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }
+        .footer-links a { color: var(--brand-pale); }
+
+        @media (max-width: 560px) {
+            .hero .wrap { padding-top: 56px; padding-bottom: 64px; }
+            .btn-row .btn { width: 100%; }
+            .how, .features, .pricing, .closing { padding: 56px 0; }
+            .about { padding: 56px 0; }
+            .faq { padding-bottom: 56px; }
+            .section-head::before, .section-head::after { flex-basis: 32px; }
         }
     </style>
 </head>
 <body>
-    <header class="site">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
         <div class="wrap">
-            <!-- BRAND: product name -->
-            <a class="wordmark" href="/">Round Robin Roping</a>
-            <a class="btn btn-small" href="/app/">Open the app</a>
+            <!-- BRAND: logo (approved file, used as supplied) -->
+            <a class="logo-bubble" href="/" aria-label="Round Robin Roping home">
+                <img src="/assets/logo-horizontal.svg" alt="Round Robin Roping" width="148" height="40">
+            </a>
+
+            <a class="btn btn-primary mobile-start" href="/app/">Start Free</a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+                <span class="sr-only">Menu</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+
+            <nav class="site-nav" id="site-nav" aria-label="Main">
+                <ul class="nav-links">
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+                <div class="nav-ctas">
+                    <!-- TODO(billing): "Start" CTAs go straight into the app until first-event-free billing exists. -->
+                    <a class="btn btn-primary" href="/app/">Start Free</a>
+                    <!-- TODO(demo): /demo/ is a development placeholder. -->
+                    <a class="btn btn-outline" href="/demo/">Demo</a>
+                </div>
+            </nav>
         </div>
     </header>
 
-    <main>
-        <section class="hero">
+    <main id="main">
+        <section class="hero" aria-labelledby="hero-heading">
+            <div class="hero-media" data-placeholder="hero-photo">
+                <span class="placeholder-tag">Photo placeholder</span>
+            </div>
             <div class="wrap">
-                <h1>Run your team roping round robin from your phone</h1>
-                <p>Pair every header with every heeler automatically, record times right at the arena, and see the standings the moment the last run is in.</p>
-                <a class="btn" href="/app/">Open the app</a>
-                <p class="note">No account needed. Works offline.</p>
+                <h1 id="hero-heading">Less paperwork. More roping.</h1>
+                <p class="hero-lede">Automatic draws, simple scoring and instant results. Everything you need to run your next round robin.</p>
+                <div class="btn-row">
+                    <a class="btn btn-primary" href="/app/">Start Your First Event Free</a>
+                    <a class="btn btn-outline" href="/demo/">Try the Demo</a>
+                </div>
+                <p class="hero-note">No subscription. Just $20 per event after your first.</p>
             </div>
         </section>
 
-        <section class="features" aria-labelledby="features-heading">
+        <section class="how" id="how-it-works" aria-labelledby="how-heading">
             <div class="wrap">
-                <h2 id="features-heading">Everything you need on event day</h2>
-                <div class="grid">
-                    <div class="card">
-                        <h3>Automatic pairings</h3>
-                        <p>Pick your headers and heelers and get a full round robin draw where everyone ropes with everyone once.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Times or points</h3>
-                        <p>Record times with your own penalties, mark no-times and reruns, or score the event by points.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Instant standings</h3>
-                        <p>Header and heeler rankings by catches and average time, with paying places highlighted. Export to CSV.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Works without signal</h3>
-                        <p>Once it's loaded, it runs fully offline. Your ropers and results stay saved on your own device.</p>
-                    </div>
+                <span class="eyebrow">How It Works</span>
+                <div class="section-head"><h2 id="how-heading">Round robins made simple.</h2></div>
+                <ol class="steps">
+                    <li class="step">
+                        <div class="step-top">
+                            <span class="step-num" aria-hidden="true">1</span>
+                            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <h3>Add Your Ropers</h3>
+                        <p>Build your list of headers and heelers. Save them for future events.</p>
+                    </li>
+                    <li class="step">
+                        <div class="step-top">
+                            <span class="step-num" aria-hidden="true">2</span>
+                            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+                        </div>
+                        <h3>Create Your Event</h3>
+                        <p>Choose your scoring settings and automatically generate your draw.</p>
+                    </li>
+                    <li class="step">
+                        <div class="step-top">
+                            <span class="step-num" aria-hidden="true">3</span>
+                            <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        </div>
+                        <h3>Score &amp; See Results</h3>
+                        <p>Record runs as you go and let us handle the standings.</p>
+                    </li>
+                </ol>
+                <p class="how-footnote">No spreadsheets. No calculators. No complicated software.</p>
+            </div>
+        </section>
+
+        <section class="features" id="features" aria-labelledby="features-heading">
+            <div class="wrap">
+                <figure class="app-frame">
+                    <div class="app-frame-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <!-- Real app screenshot with sample data. Regenerate with: node scripts/capture-app-screenshot.js -->
+                    <img src="/assets/img/app-results.jpg" width="1920" height="1200" loading="lazy"
+                         alt="The Round Robin Roping app's View Results page, showing header rankings for a sample event">
+                </figure>
+                <div class="features-copy">
+                    <span class="eyebrow">Features</span>
+                    <h2 id="features-heading">Everything you need to run your event.</h2>
+                    <ul class="feature-list">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Automatic draws:</strong> Every header paired with every heeler, without the handwritten matrix.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Simple scoring:</strong> Support for both timed and points-based events.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Instant standings:</strong> Rankings update as you record runs. No end-of-event math.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Transparent results:</strong> Reference individual runs without digging through paperwork.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Works offline:</strong> Keep your event running without internet after the initial load.</span></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Reusable roper lists:</strong> Save your ropers so you're not starting from scratch every time.</span></li>
+                    </ul>
                 </div>
             </div>
         </section>
 
-        <section class="steps" aria-labelledby="steps-heading">
+        <section class="pricing" id="pricing" aria-labelledby="pricing-heading">
             <div class="wrap">
-                <h2 id="steps-heading">How it works</h2>
-                <ol>
-                    <li><strong>Add your ropers</strong>Enter each header and heeler once and reuse them at every event.</li>
-                    <li><strong>Create the event</strong>Choose who's roping and the app builds the draw.</li>
-                    <li><strong>Record the runs</strong>Enter each time as it happens, with penalties added for you.</li>
-                    <li><strong>Share the results</strong>Standings update live and export when you're done.</li>
-                </ol>
+                <div class="pricing-head">
+                    <span class="eyebrow">Pricing</span>
+                    <h2 id="pricing-heading">Your first event is on us.</h2>
+                    <p>No subscriptions. No monthly fees. Just pay when you rope.</p>
+                </div>
+                <div class="price-panels">
+                    <div class="price-panel featured">
+                        <h3 class="price-label">Your first event</h3>
+                        <div class="price-amount">FREE</div>
+                        <p>Full access. No credit card required. Experience it for yourself.</p>
+                        <a class="btn btn-primary" href="/app/">Start Your First Event</a>
+                    </div>
+                    <div class="price-panel">
+                        <h3 class="price-label">Every event after</h3>
+                        <div class="price-amount">$20 <small>/ event</small></div>
+                        <p>All the same features. Only pay when you host an event.</p>
+                        <a class="btn btn-teal" href="/app/">Start an Event</a>
+                    </div>
+                </div>
+                <p class="pricing-demo">Not quite ready? Explore our free interactive demo anytime. <a href="/demo/">Try the Demo</a></p>
             </div>
         </section>
 
-        <section class="cta">
+        <section class="about" id="about" aria-labelledby="about-heading">
             <div class="wrap">
-                <h2>Ready for your next roping?</h2>
-                <a class="btn" href="/app/">Open the app</a>
+                <div>
+                    <span class="eyebrow">About</span>
+                    <h2 id="about-heading">Built by someone who's been there.</h2>
+                    <p>If you've ever sat behind the scoring table at a round robin, you know how much work goes into making it happen. Handwritten draws, tracking headers and heelers, counting catches, adding times on phone calculators, and double-checking the results while everyone waits.</p>
+                    <p>After helping run just a few round robins, I knew there had to be a better way. With a background in software engineering and firsthand experience on the administrative side of roping, I decided to build one.</p>
+                    <p>Round Robin Roping was built out of a real need, put to work at real events, and designed to make running a roping easier for everyone involved. Because running a round robin shouldn't be harder than roping in one.</p>
+                </div>
+                <figure class="founder">
+                    <div class="founder-photo" data-placeholder="founder-photo" role="img" aria-label="Founder photo coming soon">
+                        <span class="placeholder-tag">Founder photo placeholder</span>
+                    </div>
+                    <figcaption>Anna | Founder &amp; Software Engineer</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="faq" id="faq" aria-labelledby="faq-heading">
+            <div class="wrap">
+                <div>
+                    <h2 id="faq-heading">FAQ</h2>
+                </div>
+                <div class="faq-list">
+                    <details>
+                        <summary>Do I need internet at the arena?</summary>
+                        <p>No. Once you've initially loaded the application and authorized your event, you can record runs and view results without an internet connection.</p>
+                    </details>
+                    <details>
+                        <summary>Do I need to download anything?</summary>
+                        <p>No. Round Robin Roping runs directly in your web browser.</p>
+                    </details>
+                    <details>
+                        <summary>What scoring formats are supported?</summary>
+                        <p>Both timed and points-based round robins are supported.</p>
+                    </details>
+                    <details>
+                        <summary>Do I need a subscription?</summary>
+                        <p>No. Your first event is free, and each additional event is just $20. No recurring fees.</p>
+                    </details>
+                    <details>
+                        <summary>Can I try it before running a real event?</summary>
+                        <p>Absolutely! Our free interactive demo lets you explore the application using a sample round robin without affecting your own data.</p>
+                    </details>
+                    <details>
+                        <summary>Can I save my ropers for future events?</summary>
+                        <p>Yes. Your roper list can be reused across events, so you don't have to enter everyone again.</p>
+                    </details>
+                    <details>
+                        <summary>What if I need help?</summary>
+                        <p>You can contact us directly for help getting started or troubleshooting an issue.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="closing" aria-labelledby="closing-heading">
+            <div class="wrap">
+                <h2 id="closing-heading">Ready to ditch the draw sheet?</h2>
+                <p>Spend less time behind the scoring table and more time enjoying the roping. Your first event is on us.</p>
+                <div class="btn-row">
+                    <a class="btn btn-primary" href="/app/">Start Your First Event Free</a>
+                    <a class="btn btn-outline" href="/demo/">Try the Demo</a>
+                </div>
             </div>
         </section>
     </main>
 
-    <footer class="site">
+    <footer class="site-footer">
         <div class="wrap">
             <!-- BRAND: product name -->
-            &copy; <span id="year">2026</span> Round Robin Roping
+            <span>&copy; <span id="year">2026</span> Round Robin Roping</span>
+            <!-- MERGE BLOCKER: placeholder links. Replace with the real support address and published policies. -->
+            <ul class="footer-links" data-placeholder="footer-links">
+                <li><a href="#" data-placeholder="contact">Contact</a></li>
+                <li><a href="#" data-placeholder="privacy">Privacy</a></li>
+                <li><a href="#" data-placeholder="terms">Terms</a></li>
+            </ul>
         </div>
     </footer>
 
     <script>
         document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Mobile menu
+        (function () {
+            var toggle = document.querySelector('.menu-toggle');
+            var nav = document.getElementById('site-nav');
+            function setOpen(open) {
+                nav.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+            }
+            toggle.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+            nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); }
+            });
+        })();
     </script>
 </body>
 </html>

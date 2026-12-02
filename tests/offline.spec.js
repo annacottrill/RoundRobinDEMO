@@ -24,5 +24,7 @@ test.describe('Offline', () => {
 
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const logo = page.locator('.site-header img');
+        await expect.poll(() => logo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     });
 });

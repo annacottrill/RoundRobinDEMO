@@ -25,6 +25,9 @@ roundrobin/
 ├── index.html              # Marketing landing page (served at /)
 ├── manifest.json           # PWA manifest for installation (start_url is /app/)
 ├── sw.js                   # Service Worker for offline functionality (covers the whole site)
+├── assets/                 # Landing page assets: logo, self-hosted fonts (with OFL licenses), images
+├── demo/                   # Placeholder for the interactive demo (served at /demo/)
+├── scripts/                # capture-app-screenshot.js: regenerates the landing page app screenshot
 ├── icons/                  # PWA icons (various sizes)
 │   └── (icon files)
 ├── app/                    # The app itself (served at /app/)
