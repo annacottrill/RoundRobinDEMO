@@ -1,3 +1,5 @@
+> **Portfolio version.** This is a snapshot of Round Robin Roping, an offline-first PWA for running team roping round robins. The production app is now developed privately.
+
 # Round Robin Roping - Progressive Web App
 
 A Progressive Web App for managing team roping round robin events. Works completely offline after initial load.
