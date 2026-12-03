@@ -12,6 +12,88 @@ let lastCreatedEventId = null;
 // Persistent storage for selected ropers (survives filtering/searching)
 let persistentSelectedRopers = [];
 
+/** Escape text for HTML (roper and event names can contain quotes or < >). */
+const esc = (text) => app.escapeHtml(text);
+
+/**
+ * One selectable roper row. The whole row is a <label>, so tapping anywhere on it toggles the checkbox.
+ * @param {Object} o
+ * @param {string} o.inputAttrs - attributes for the checkbox (name, value, data-*, checked)
+ * @param {string} o.inputClass - extra classes for the checkbox
+ * @param {string} o.labelHtml - row text (already escaped)
+ */
+function roperRowHtml({ inputAttrs, inputClass = '', labelHtml }) {
+    return `
+        <label class="rr-roper-option rr-roster-row">
+            <input type="checkbox" ${inputAttrs} class="rr-checkbox ${inputClass}">
+            <span class="flex-grow min-w-0 break-words">${labelHtml}</span>
+        </label>`;
+}
+
+/** "Select All" row pinned to the top of a roper list. */
+function selectAllRowHtml(id, onchange, text) {
+    return `
+        <label class="rr-roster-row rr-roster-all">
+            <input type="checkbox" id="${id}" onchange="${onchange}" class="rr-checkbox">
+            <span class="flex-grow">${text}</span>
+        </label>`;
+}
+
+/** Message shown inside an empty roper list. */
+function rosterMessageHtml(text) {
+    return `<p class="p-3 text-sm text-gray-600">${text}</p>`;
+}
+
+/** Penalty row (create and modify forms share the markup; only the remove handler differs). */
+function penaltyRowHtml(name, seconds, removeFn) {
+    return `
+        <input type="text" class="penalty-name rr-input flex-1 min-w-0" placeholder="Penalty name" aria-label="Penalty name" value="${esc(name)}">
+        <input type="number" class="penalty-seconds rr-input w-24 sm:w-28" placeholder="Seconds" aria-label="Penalty seconds" value="${esc(seconds)}" min="0" step="0.01">
+        <button type="button" onclick="${removeFn}(this)" class="rr-icon-btn !m-0 text-red-700 hover:text-red-800 hover:bg-red-50" aria-label="Remove penalty">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </button>`;
+}
+
+// ==================== TABS ====================
+// Both panels stay in the page; switching only shows/hides them, so unsaved form values are kept.
+
+const EVENTS_TABS = ['create', 'manage'];
+
+/**
+ * Show the Create New Event or Manage Existing Events tab
+ * @param {'create'|'manage'} tab
+ * @param {boolean} focus - move keyboard focus to the tab
+ */
+function setEventsTab(tab, focus = false) {
+    EVENTS_TABS.forEach(name => {
+        const button = document.getElementById(`events-tab-${name}`);
+        const panel = document.getElementById(`events-panel-${name}`);
+        const selected = name === tab;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        panel.hidden = !selected;
+        if (selected && focus) button.focus();
+    });
+}
+
+EVENTS_TABS.forEach(name => {
+    document.getElementById(`events-tab-${name}`).addEventListener('click', () => setEventsTab(name));
+});
+
+// Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern)
+document.querySelector('#page-events [role="tablist"]').addEventListener('keydown', (e) => {
+    const current = EVENTS_TABS.findIndex(name => document.getElementById(`events-tab-${name}`).getAttribute('aria-selected') === 'true');
+    let next = null;
+    if (e.key === 'ArrowRight') next = (current + 1) % EVENTS_TABS.length;
+    else if (e.key === 'ArrowLeft') next = (current - 1 + EVENTS_TABS.length) % EVENTS_TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = EVENTS_TABS.length - 1;
+    if (next !== null) {
+        e.preventDefault();
+        setEventsTab(EVENTS_TABS[next], true);
+    }
+});
+
 /**
  * Show/hide the points-tracking sub-toggle and the penalties section on the create form based on scoring type.
  * Penalties are hidden (not deleted) when scoring by points — they may return.
@@ -39,6 +121,38 @@ function updateModifyScoringTypeUI() {
 }
 
 /**
+ * Whether an event's scoring settings are locked: results (including No Time, No Score, zero points
+ * and runs waiting for a rerun) have been saved, or unsaved entries are waiting on Record Runs.
+ * @param {number} eventId
+ */
+async function isScoringLocked(eventId) {
+    if (await dbHelpers.hasRecordingStarted(eventId)) return true;
+    if (typeof window.hasUnsavedEntriesFor === 'function') {
+        const runs = await dbHelpers.getRunsByEvent(eventId);
+        return window.hasUnsavedEntriesFor(runs.map(r => r.id));
+    }
+    return false;
+}
+
+/**
+ * Disable the modify form's Scoring Type and Track Headers & Heelers settings (and show why)
+ * once recording has begun for the event.
+ * @param {number} eventId
+ */
+async function updateModifyScoringLock(eventId) {
+    const locked = await isScoringLocked(eventId);
+    ['modify-scoring-type-fieldset', 'modify-points-tracking-fieldset'].forEach(id => {
+        const fieldset = document.getElementById(id);
+        if (!fieldset) return;
+        fieldset.disabled = locked;
+        if (locked) fieldset.setAttribute('aria-describedby', 'modify-scoring-locked-note');
+        else fieldset.removeAttribute('aria-describedby');
+    });
+    document.getElementById('modify-scoring-locked-note')?.classList.toggle('hidden', !locked);
+    return locked;
+}
+
+/**
  * Load the events page
  */
 async function loadEventsPage() {
@@ -46,16 +160,15 @@ async function loadEventsPage() {
         // Reset page state
         currentModifyEventId = null;
         lastCreatedEventId = null;
-        persistentSelectedRopers = []; // Clear selections when loading page
 
         // Reset and hide the create event form sections
         document.getElementById('create-event-form').reset();
+        clearRoperSelections(); // Clear selections when loading page
         document.getElementById('pairings-section').classList.add('hidden');
         updateScoringTypeUI();
 
         // Reset and hide the modify event section
-        document.getElementById('modify-event-select').value = '';
-        document.getElementById('modify-event-section').classList.add('hidden');
+        cancelModifyEvent();
 
         // Clear search fields
         const headerSearch = document.getElementById('event-headers-search');
@@ -63,11 +176,13 @@ async function loadEventsPage() {
         if (headerSearch) headerSearch.value = '';
         if (heelerSearch) heelerSearch.value = '';
 
+        // Always start on Create New Event, with today's date. Done before the lists load (not after),
+        // so a tab chosen or a date typed while they're loading isn't switched back afterwards.
+        setEventsTab('create');
+        document.getElementById('event-date').value = app.getTodayDate();
+
         await loadRopersForSelection();
         await loadEventsForModification();
-
-        // Set default date to today
-        document.getElementById('event-date').value = app.getTodayDate();
 
         // Initialize payout fields based on default placesToPay
         generatePayoutFields();
@@ -75,6 +190,16 @@ async function loadEventsPage() {
         console.error('Error loading events page:', error);
         app.showNotification('Error loading page', 'error');
     }
+}
+
+/**
+ * Clear every roper selection on the create form.
+ * form.reset() alone restores checkboxes to how they were when the list was last drawn,
+ * which brought back stale selections; uncheck them all and forget the saved selections.
+ */
+function clearRoperSelections() {
+    document.querySelectorAll('input[name="event-roper"]').forEach(cb => { cb.checked = false; });
+    persistentSelectedRopers = [];
 }
 
 /**
@@ -101,8 +226,8 @@ async function loadRopersForSelection(headerSearch = '', heelerSearch = '') {
         const heelersContainer = document.getElementById('event-heelers-selection');
 
         if (ropers.length === 0) {
-            headersContainer.innerHTML = '<p class="text-gray-500 italic text-sm">Add ropers first in Manage Ropers page</p>';
-            heelersContainer.innerHTML = '<p class="text-gray-500 italic text-sm">Add ropers first in Manage Ropers page</p>';
+            headersContainer.innerHTML = rosterMessageHtml('Add ropers first in Manage Ropers page');
+            heelersContainer.innerHTML = rosterMessageHtml('Add ropers first in Manage Ropers page');
             return;
         }
 
@@ -124,58 +249,27 @@ async function loadRopersForSelection(headerSearch = '', heelerSearch = '') {
 
         // Populate headers section
         if (headers.length === 0) {
-            headersContainer.innerHTML = '<p class="text-gray-500 italic text-sm">No headers available</p>';
+            headersContainer.innerHTML = rosterMessageHtml('No headers available');
         } else {
-            headersContainer.innerHTML = `
-                <label class="flex items-center gap-2 p-2 rounded bg-blue-100 cursor-pointer transition-colors font-semibold mb-2">
-                    <input type="checkbox" id="select-all-headers"
-                           onchange="toggleSelectAll('headers')"
-                           class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="flex-grow text-sm">
-                        Select All Headers
-                    </span>
-                </label>
-            ` + headers.map(roper => {
-                // Check if this roper is in persistent selections
-                const isChecked = persistentSelectedRopers.includes(roper.id) ? 'checked' : '';
-                return `
-                    <label class="flex items-center gap-2 p-2 rounded hover:bg-blue-100 cursor-pointer transition-colors">
-                        <input type="checkbox" name="event-roper" value="${roper.id}" data-position="header"
-                               class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 event-header-checkbox" ${isChecked}>
-                        <span class="flex-grow text-sm">
-                            ${roper.name}
-                        </span>
-                    </label>
-                `;
-            }).join('');
+            headersContainer.innerHTML = selectAllRowHtml('select-all-headers', "toggleSelectAll('headers')", 'Select All Headers') +
+                headers.map(roper => roperRowHtml({
+                    // Keep this roper checked if it was selected before filtering
+                    inputAttrs: `name="event-roper" value="${roper.id}" data-position="header" ${persistentSelectedRopers.includes(roper.id) ? 'checked' : ''}`,
+                    inputClass: 'event-header-checkbox',
+                    labelHtml: esc(roper.name)
+                })).join('');
         }
 
         // Populate heelers section
         if (heelers.length === 0) {
-            heelersContainer.innerHTML = '<p class="text-gray-500 italic text-sm">No heelers available</p>';
+            heelersContainer.innerHTML = rosterMessageHtml('No heelers available');
         } else {
-            heelersContainer.innerHTML = `
-                <label class="flex items-center gap-2 p-2 rounded bg-green-100 cursor-pointer transition-colors font-semibold mb-2">
-                    <input type="checkbox" id="select-all-heelers"
-                           onchange="toggleSelectAll('heelers')"
-                           class="w-4 h-4 text-green-600 rounded focus:ring-2 focus:ring-green-500">
-                    <span class="flex-grow text-sm">
-                        Select All Heelers
-                    </span>
-                </label>
-            ` + heelers.map(roper => {
-                // Check if this roper is in persistent selections
-                const isChecked = persistentSelectedRopers.includes(roper.id) ? 'checked' : '';
-                return `
-                    <label class="flex items-center gap-2 p-2 rounded hover:bg-green-100 cursor-pointer transition-colors">
-                        <input type="checkbox" name="event-roper" value="${roper.id}" data-position="heeler"
-                               class="w-4 h-4 text-green-600 rounded focus:ring-2 focus:ring-green-500 event-heeler-checkbox" ${isChecked}>
-                        <span class="flex-grow text-sm">
-                            ${roper.name}
-                        </span>
-                    </label>
-                `;
-            }).join('');
+            heelersContainer.innerHTML = selectAllRowHtml('select-all-heelers', "toggleSelectAll('heelers')", 'Select All Heelers') +
+                heelers.map(roper => roperRowHtml({
+                    inputAttrs: `name="event-roper" value="${roper.id}" data-position="heeler" ${persistentSelectedRopers.includes(roper.id) ? 'checked' : ''}`,
+                    inputClass: 'event-heeler-checkbox',
+                    labelHtml: esc(roper.name)
+                })).join('');
         }
     } catch (error) {
         console.error('Error loading ropers for selection:', error);
@@ -363,8 +457,14 @@ async function handleCreateEvent(e) {
 
         // Reset form
         e.target.reset();
+        // reset() puts Scoring Type back to Time; refresh the Points-only and Time-only sections to match
+        // (otherwise "Track Headers & Heelers" stayed visible and a "Separate" event saved as Time)
+        updateScoringTypeUI();
         document.getElementById('event-date').value = app.getTodayDate();
-        persistentSelectedRopers = []; // Clear persistent selections after successful create
+        clearRoperSelections(); // Clear all selections after a successful create
+        // Clear the searches too, so the lists show every roper again
+        document.getElementById('event-headers-search').value = '';
+        document.getElementById('event-heelers-search').value = '';
         await loadRopersForSelection();
 
         // Reload events dropdown for modification section
@@ -386,50 +486,38 @@ async function handleCreateEvent(e) {
  * @param {Array} pairings - Array of pairings
  * @param {Array} ropers - Array of all participating ropers
  */
-async function displayPairings(eventId, pairings, ropers) {
-    const pairingsSection = document.getElementById('pairings-section');
-    const pairingsList = document.getElementById('pairings-list');
+async function displayPairings(eventId, pairings, ropers, target = 'create') {
+    // 'create' fills the card under the create form; 'modify' fills the one in Manage Existing Events
+    const prefix = target === 'modify' ? 'modify-' : '';
+    const pairingsSection = document.getElementById(`${prefix}pairings-section`);
+    const pairingsList = document.getElementById(`${prefix}pairings-list`);
 
     // Get all ropers including deleted ones to show proper names
     const allRopers = await dbHelpers.getAllRopersIncludingDeleted();
     const roperMap = {};
     allRopers.forEach(r => roperMap[r.id] = r);
 
-    pairingsList.innerHTML = pairings.map((pairing, index) => {
-        const header = roperMap[pairing.headerId];
-        const heeler = roperMap[pairing.heelerId];
+    const nameWithStatus = (roper) => roper
+        ? `${esc(roper.name)}${roper.deleted ? ' <span class="text-gray-500 text-xs">(Deleted)</span>' : ''}`
+        : 'Unknown';
 
-        const headerName = header ? (header.deleted ? `${header.name} <span class="text-gray-400 text-xs">(Deleted)</span>` : header.name) : 'Unknown';
-        const heelerName = heeler ? (heeler.deleted ? `${heeler.name} <span class="text-gray-400 text-xs">(Deleted)</span>` : heeler.name) : 'Unknown';
+    // Same order as generated: one row per run
+    pairingsList.innerHTML = pairings.map((pairing, index) => `
+        <tr>
+            <td class="tabular-nums text-gray-600">${index + 1}</td>
+            <td class="font-medium break-words">${nameWithStatus(roperMap[pairing.headerId])}</td>
+            <td class="font-medium break-words">${nameWithStatus(roperMap[pairing.heelerId])}</td>
+            <td class="text-right tabular-nums text-gray-600">${pairing.round}</td>
+        </tr>
+    `).join('');
 
-        return `
-            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <div class="flex items-center gap-4">
-                    <span class="text-lg font-bold text-gray-400">#${index + 1}</span>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-semibold">${headerName}</span>
-                            <span class="text-gray-400">&</span>
-                            <span class="font-semibold">${heelerName}</span>
-                        </div>
-                        <div class="text-xs text-gray-600 mt-1">
-                            <span class="text-blue-600">Header</span> &
-                            <span class="text-green-600">Heeler</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="text-sm text-gray-500">
-                    Round ${pairing.round}
-                </div>
-            </div>
-        `;
-    }).join('');
+    document.getElementById(`${prefix}pairings-count`).textContent = `${pairings.length} ${pairings.length === 1 ? 'team' : 'teams'}`;
 
     pairingsSection.classList.remove('hidden');
 
     // Scroll to pairings
     setTimeout(() => {
-        pairingsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        pairingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
 }
 
@@ -481,8 +569,18 @@ async function loadEventsForModification() {
         if (activeEvents.length === 0 && completedEvents.length === 0) {
             select.innerHTML += '<option value="" disabled>No events available</option>';
         }
+
+        // Tab count and empty state
+        const tabCount = document.getElementById('events-tab-count');
+        tabCount.textContent = allEvents.length;
+        tabCount.classList.toggle('hidden', allEvents.length === 0);
+        document.getElementById('modify-event-picker').classList.toggle('hidden', allEvents.length === 0);
+        document.getElementById('modify-events-empty').classList.toggle('hidden', allEvents.length > 0);
+
+        return allEvents.length;
     } catch (error) {
         console.error('Error loading events for modification:', error);
+        return 0;
     }
 }
 
@@ -495,12 +593,12 @@ async function handleModifyEventChange(e) {
     // Show/hide the View Participants button
     const viewParticipantsBtn = document.getElementById('view-participants-btn');
     if (!eventId) {
-        document.getElementById('modify-event-section').classList.add('hidden');
-        viewParticipantsBtn.classList.add('hidden');
-        currentModifyEventId = null;
+        cancelModifyEvent();
         return;
     }
 
+    // A different event: hide teams shown for the previous one
+    document.getElementById('modify-pairings-section').classList.add('hidden');
     viewParticipantsBtn.classList.remove('hidden');
     currentModifyEventId = eventId;
     await loadEventForModification(eventId);
@@ -535,6 +633,7 @@ async function loadEventForModification(eventId) {
         if (trackingRadio) trackingRadio.checked = true;
 
         updateModifyScoringTypeUI();
+        await updateModifyScoringLock(eventId);
 
         // Populate money management fields
         document.getElementById('modify-event-entry-fee').value = event.entryFee || '';
@@ -544,16 +643,18 @@ async function loadEventForModification(eventId) {
         const statusBadge = document.getElementById('modify-event-status-badge');
         const toggleBtn = document.getElementById('toggle-event-status-btn');
 
+        // Completed events use the single Reactivate Event button in the completed view,
+        // so the header toggle (which did the same thing) is hidden for them.
+        document.getElementById('modify-event-heading').textContent = isCompleted ? 'Completed Event' : 'Edit Event';
         if (isCompleted) {
-            statusBadge.className = 'inline-block px-3 py-1 rounded-full text-sm bg-green-100 text-green-800';
+            statusBadge.className = 'rr-badge rr-badge-completed';
             statusBadge.textContent = 'Completed';
-            toggleBtn.textContent = 'Mark as Active';
-            toggleBtn.className = 'px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-sm font-medium';
+            toggleBtn.classList.add('hidden');
         } else {
-            statusBadge.className = 'inline-block px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800';
+            statusBadge.className = 'rr-badge rr-badge-active';
             statusBadge.textContent = 'Active';
             toggleBtn.textContent = 'Mark as Completed';
-            toggleBtn.className = 'px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 text-sm font-medium';
+            toggleBtn.classList.remove('hidden');
         }
 
         // Show "Begin Event" button if event date is today or in the past
@@ -607,63 +708,22 @@ async function loadEventForModification(eventId) {
         const headersContainer = document.getElementById('modify-headers-selection');
         const heelersContainer = document.getElementById('modify-heelers-selection');
 
+        const modifyRow = (roper) => roperRowHtml({
+            inputAttrs: `name="modify-roper" value="${roper.id}" ${event.roperIds.includes(roper.id) ? 'checked' : ''}`,
+            labelHtml: roper.deleted
+                ? `<span class="text-gray-600">${esc(roper.name)}</span> <span class="text-gray-500">(Deleted)</span>`
+                : esc(roper.name)
+        });
+
         // Populate headers
-        if (headers.length === 0) {
-            headersContainer.innerHTML = '<p class="text-gray-500 italic text-sm">No headers available</p>';
-        } else {
-            headersContainer.innerHTML = `
-                <label class="flex items-center gap-2 p-2 rounded bg-blue-100 cursor-pointer transition-colors font-semibold mb-2">
-                    <input type="checkbox" id="modify-select-all-headers"
-                           onchange="toggleModifySelectAll('headers')"
-                           class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="flex-grow text-sm">
-                        Select All Headers
-                    </span>
-                </label>
-            ` + headers.map(roper => {
-                const isChecked = event.roperIds.includes(roper.id) ? 'checked' : '';
-                const deletedLabel = roper.deleted ? ' <span class="text-gray-400">(Deleted)</span>' : '';
-                const labelClass = roper.deleted ? 'text-gray-500' : '';
-                return `
-                    <label class="flex items-center gap-2 p-2 rounded hover:bg-blue-100 cursor-pointer transition-colors">
-                        <input type="checkbox" name="modify-roper" value="${roper.id}" ${isChecked}
-                               class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
-                        <span class="flex-grow text-sm ${labelClass}">
-                            ${roper.name}${deletedLabel}
-                        </span>
-                    </label>
-                `;
-            }).join('');
-        }
+        headersContainer.innerHTML = headers.length === 0
+            ? rosterMessageHtml('No headers available')
+            : selectAllRowHtml('modify-select-all-headers', "toggleModifySelectAll('headers')", 'Select All Headers') + headers.map(modifyRow).join('');
 
         // Populate heelers
-        if (heelers.length === 0) {
-            heelersContainer.innerHTML = '<p class="text-gray-500 italic text-sm">No heelers available</p>';
-        } else {
-            heelersContainer.innerHTML = `
-                <label class="flex items-center gap-2 p-2 rounded bg-green-100 cursor-pointer transition-colors font-semibold mb-2">
-                    <input type="checkbox" id="modify-select-all-heelers"
-                           onchange="toggleModifySelectAll('heelers')"
-                           class="w-4 h-4 text-green-600 rounded focus:ring-2 focus:ring-green-500">
-                    <span class="flex-grow text-sm">
-                        Select All Heelers
-                    </span>
-                </label>
-            ` + heelers.map(roper => {
-                const isChecked = event.roperIds.includes(roper.id) ? 'checked' : '';
-                const deletedLabel = roper.deleted ? ' <span class="text-gray-400">(Deleted)</span>' : '';
-                const labelClass = roper.deleted ? 'text-gray-500' : '';
-                return `
-                    <label class="flex items-center gap-2 p-2 rounded hover:bg-green-100 cursor-pointer transition-colors">
-                        <input type="checkbox" name="modify-roper" value="${roper.id}" ${isChecked}
-                               class="w-4 h-4 text-green-600 rounded focus:ring-2 focus:ring-green-500">
-                        <span class="flex-grow text-sm ${labelClass}">
-                            ${roper.name}${deletedLabel}
-                        </span>
-                    </label>
-                `;
-            }).join('');
-        }
+        heelersContainer.innerHTML = heelers.length === 0
+            ? rosterMessageHtml('No heelers available')
+            : selectAllRowHtml('modify-select-all-heelers', "toggleModifySelectAll('heelers')", 'Select All Heelers') + heelers.map(modifyRow).join('');
 
         // Populate penalties
         const modifyPenaltiesList = document.getElementById('modify-penalties-list');
@@ -672,23 +732,9 @@ async function loadEventForModification(eventId) {
             { name: 'Barrier', seconds: 5 }
         ];
 
-        modifyPenaltiesList.innerHTML = eventPenalties.map(penalty => {
-            return `
-                <div class="penalty-item flex gap-1 sm:gap-2 items-center">
-                    <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg text-sm"
-                           placeholder="Penalty" value="${penalty.name}">
-                    <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg text-sm"
-                           placeholder="Sec" value="${penalty.seconds}" min="0" step="0.01">
-                    <button type="button" onclick="removeModifyPenalty(this)"
-                            class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                    </button>
-                </div>
-            `;
-        }).join('');
+        modifyPenaltiesList.innerHTML = eventPenalties.map(penalty => `
+            <div class="penalty-item flex gap-2 items-center">${penaltyRowHtml(penalty.name, penalty.seconds, 'removeModifyPenalty')}</div>
+        `).join('');
 
         // Generate payout fields based on placesToPay
         generateModifyPayoutFields();
@@ -790,6 +836,20 @@ async function updateEvent() {
             ? (document.querySelector('input[name="modify-event-points-tracking"]:checked')?.value || 'together')
             : null;
 
+        // Scoring settings can't change once recording has begun (checked before anything is saved
+        // or erased; dbHelpers.updateEvent enforces the same rule for saved runs)
+        const savedScoring = dbHelpers.normalizeScoring(event);
+        const scoringChanged = savedScoring.scoringType !== scoringType || savedScoring.pointsTracking !== pointsTracking;
+        if (scoringChanged && await isScoringLocked(currentModifyEventId)) {
+            app.showNotification('Scoring settings cannot be changed after results have been recorded.', 'error');
+            // Put the saved settings back and lock them; every other edit stays in the form
+            document.querySelector(`input[name="modify-event-scoring-type"][value="${savedScoring.scoringType}"]`).checked = true;
+            document.querySelector(`input[name="modify-event-points-tracking"][value="${savedScoring.pointsTracking || 'together'}"]`).checked = true;
+            updateModifyScoringTypeUI();
+            await updateModifyScoringLock(currentModifyEventId);
+            return;
+        }
+
         // Get selected ropers
         const selectedRopers = Array.from(document.querySelectorAll('input[name="modify-roper"]:checked'))
             .map(cb => parseInt(cb.value));
@@ -825,7 +885,21 @@ async function updateEvent() {
                 warningMessage = 'Changing penalties will delete any recorded times for this event because penalty changes affect scoring. Continue?';
             }
 
-            const confirmed = await app.confirm(warningMessage);
+            // Explicit confirmation when recorded runs would be erased. Cancelling returns to the
+            // form with every edit still in place (nothing is saved or reset).
+            const recordedRuns = await db.runs.where('eventId').equals(currentModifyEventId).filter(run => run.completed).count();
+            let confirmed;
+            if (recordedRuns > 0) {
+                const changed = ropersChanged && penaltiesChanged ? 'ropers and penalties' : (ropersChanged ? 'ropers' : 'penalties');
+                const runsText = recordedRuns === 1 ? '1 recorded run' : `${recordedRuns} recorded runs`;
+                confirmed = await app.confirm(
+                    `This event has ${runsText}. Saving these changes to ${changed} will regenerate the teams and permanently erase ${recordedRuns === 1 ? 'it' : 'them'}. This cannot be undone.\n\nChoose Keep Editing to go back without losing your changes.`,
+                    'Erase recorded runs?',
+                    { confirmLabel: 'Update and Erase Runs', cancelLabel: 'Keep Editing', destructive: true }
+                );
+            } else {
+                confirmed = await app.confirm(warningMessage, 'Update Event', { confirmLabel: 'Update Event', cancelLabel: 'Keep Editing' });
+            }
             if (!confirmed) return;
 
             // Get full roper objects
@@ -880,6 +954,17 @@ async function updateEvent() {
             await db.runs.bulkAdd(runs);
 
             app.showNotification(`Event updated with ${pairings.length} new teams!`, 'success');
+
+            // Keep this event open and show its new teams (like Create New Event does) instead of resetting
+            const eventId = currentModifyEventId;
+            await loadEventsForModification();
+            document.getElementById('modify-event-select').value = eventId;
+            await loadEventForModification(eventId);
+            await displayPairings(eventId, pairings, participatingRopers, 'modify');
+            if (typeof updateStats === 'function') {
+                updateStats();
+            }
+            return;
         } else if (penaltiesChanged) {
             // Penalties changed but ropers didn't - delete times but keep teams
             // Get all runs for this event and reset their times
@@ -936,7 +1021,7 @@ async function updateEvent() {
         }
     } catch (error) {
         console.error('Error updating event:', error);
-        app.showNotification('Error updating event', 'error');
+        app.showNotification(error.code === 'SCORING_LOCKED' ? error.message : 'Error updating event', 'error');
     }
 }
 
@@ -1037,6 +1122,9 @@ async function updateEventRopers() {
 function cancelModifyEvent() {
     document.getElementById('modify-event-section').classList.add('hidden');
     document.getElementById('modify-event-select').value = '';
+    // No event selected: View Participants and any updated-teams card go away too
+    document.getElementById('view-participants-btn').classList.add('hidden');
+    document.getElementById('modify-pairings-section').classList.add('hidden');
     currentModifyEventId = null;
 }
 
@@ -1050,27 +1138,14 @@ async function toggleEventStatus() {
         const event = await dbHelpers.getEvent(currentModifyEventId);
         if (!event) return;
 
-        const newStatus = event.status === 'completed' ? 'active' : 'completed';
-        const statusText = newStatus === 'completed' ? 'completed' : 'active';
-
-        const confirmed = await app.confirm(
-            `Mark this event as ${statusText}?`,
-            `${newStatus === 'completed' ? 'Complete Event' : 'Reactivate Event'}`
-        );
-
-        if (!confirmed) return;
-
-        await dbHelpers.updateEvent(currentModifyEventId, { status: newStatus });
-
-        app.showNotification(`Event marked as ${statusText}!`, 'success');
+        // Same completion rules and confirmations as View Results (app.completeEvent / app.reactivateEvent)
+        const changed = event.status === 'completed'
+            ? await app.reactivateEvent(currentModifyEventId)
+            : await app.completeEvent(currentModifyEventId);
+        if (!changed) return;
 
         // Reload the event display
         await loadEventForModification(currentModifyEventId);
-
-        // Update home page stats
-        if (typeof updateStats === 'function') {
-            updateStats();
-        }
     } catch (error) {
         console.error('Error toggling event status:', error);
         app.showNotification('Error updating event status', 'error');
@@ -1110,16 +1185,9 @@ function addPenalty() {
     const penaltiesList = document.getElementById('penalties-list');
     const penaltyItem = document.createElement('div');
     penaltyItem.className = 'penalty-item flex gap-2 items-center';
-    penaltyItem.innerHTML = `
-        <input type="text" class="penalty-name flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Penalty name">
-        <input type="number" class="penalty-seconds w-24 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Seconds" value="5" min="0" step="0.01">
-        <button type="button" onclick="removePenalty(this)" class="px-2 py-2 text-red-600 hover:text-red-800">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-            </svg>
-        </button>
-    `;
+    penaltyItem.innerHTML = penaltyRowHtml('', 5, 'removePenalty');
     penaltiesList.appendChild(penaltyItem);
+    penaltyItem.querySelector('.penalty-name').focus();
 }
 
 /**
@@ -1135,7 +1203,8 @@ function removePenalty(button) {
  * @returns {Array} - Array of penalty objects {name, seconds}
  */
 function getPenalties() {
-    const penaltyItems = document.querySelectorAll('.penalty-item');
+    // Only the create form's rows (the edit form has its own .penalty-item rows on the same page)
+    const penaltyItems = document.querySelectorAll('#penalties-list .penalty-item');
     const penalties = [];
 
     penaltyItems.forEach(item => {
@@ -1156,17 +1225,10 @@ function getPenalties() {
 function addModifyPenalty() {
     const penaltiesList = document.getElementById('modify-penalties-list');
     const penaltyItem = document.createElement('div');
-    penaltyItem.className = 'penalty-item flex gap-1 sm:gap-2 items-center';
-    penaltyItem.innerHTML = `
-        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Penalty">
-        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Sec" value="5" min="0" step="0.01">
-        <button type="button" onclick="removeModifyPenalty(this)" class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-            </svg>
-        </button>
-    `;
+    penaltyItem.className = 'penalty-item flex gap-2 items-center';
+    penaltyItem.innerHTML = penaltyRowHtml('', 5, 'removeModifyPenalty');
     penaltiesList.appendChild(penaltyItem);
+    penaltyItem.querySelector('.penalty-name').focus();
 }
 
 /**
@@ -1266,6 +1328,14 @@ function toggleSelectAll(position) {
 
 
 /**
+ * Go to Record Runs with an event selected (Record Runs selects it once its list has loaded).
+ * @param {number} eventId
+ */
+function openRecordRunsFor(eventId) {
+    app.navigateAndSelect('record', 'record-event-select', eventId);
+}
+
+/**
  * Begin Event - Navigate to Record Times with event pre-selected
  */
 function beginEvent() {
@@ -1273,19 +1343,7 @@ function beginEvent() {
         app.showNotification('No event selected', 'error');
         return;
     }
-
-    // Navigate to record times page
-    router.navigate('record');
-
-    // Wait for page to load, then select the event
-    setTimeout(() => {
-        const selectElement = document.getElementById('record-event-select');
-        if (selectElement) {
-            selectElement.value = lastCreatedEventId;
-            // Trigger change event to load the teams
-            selectElement.dispatchEvent(new Event('change'));
-        }
-    }, 100);
+    openRecordRunsFor(lastCreatedEventId);
 }
 
 /**
@@ -1296,19 +1354,7 @@ function beginExistingEvent() {
         app.showNotification('Please select an event first', 'error');
         return;
     }
-
-    // Navigate to record times page
-    router.navigate('record');
-
-    // Wait for page to load, then select the event
-    setTimeout(() => {
-        const selectElement = document.getElementById('record-event-select');
-        if (selectElement) {
-            selectElement.value = currentModifyEventId;
-            // Trigger change event to load the teams
-            selectElement.dispatchEvent(new Event('change'));
-        }
-    }, 100);
+    openRecordRunsFor(currentModifyEventId);
 }
 
 /**
@@ -1414,8 +1460,8 @@ function openAddRoperModal(position, context = 'create') {
     document.getElementById('modal-roper-skill').value = 5;
     errorMsg.classList.add('hidden');
 
-    // Show modal
-    modal.classList.remove('hidden');
+    // Show modal: focus the name field, Escape closes, focus returns to the Add button afterwards
+    app.openDialog(modal, { initialFocus: document.getElementById('modal-roper-name'), onEscape: closeAddRoperModal });
 }
 
 /**
@@ -1423,7 +1469,7 @@ function openAddRoperModal(position, context = 'create') {
  */
 function closeAddRoperModal() {
     const modal = document.getElementById('add-roper-modal');
-    modal.classList.add('hidden');
+    app.closeDialog(modal);
     pendingRoperPosition = null;
     pendingRoperContext = 'create';
 }
@@ -1878,39 +1924,13 @@ async function showParticipantsModal(eventId) {
             `${event.name} - ${app.formatDate(event.date)}`;
 
         // Build participant list HTML
-        let listHTML = '';
-
-        if (headers.length > 0) {
-            listHTML += `
-                <div class="p-3 bg-blue-50">
-                    <h4 class="font-semibold text-blue-900 text-sm">Headers</h4>
-                </div>
-            `;
-            headers.forEach(roper => {
-                const deletedLabel = roper.deleted ? '<span class="text-xs text-gray-400 ml-2">(Deleted)</span>' : '';
-                listHTML += `
-                    <div class="p-3 hover:bg-gray-50">
-                        <span class="text-gray-800">${roper.name}</span>${deletedLabel}
-                    </div>
-                `;
-            });
-        }
-
-        if (heelers.length > 0) {
-            listHTML += `
-                <div class="p-3 bg-green-50">
-                    <h4 class="font-semibold text-green-900 text-sm">Heelers</h4>
-                </div>
-            `;
-            heelers.forEach(roper => {
-                const deletedLabel = roper.deleted ? '<span class="text-xs text-gray-400 ml-2">(Deleted)</span>' : '';
-                listHTML += `
-                    <div class="p-3 hover:bg-gray-50">
-                        <span class="text-gray-800">${roper.name}</span>${deletedLabel}
-                    </div>
-                `;
-            });
-        }
+        const group = (title, positionClass, list) => list.length === 0 ? '' : `
+            <div class="rr-badge-${positionClass} px-3 py-2 text-xs font-bold uppercase tracking-wider">${title}</div>
+            ${list.map(roper => `
+                <div class="px-3 py-2.5 text-sm text-gray-900 break-words">
+                    ${esc(roper.name)}${roper.deleted ? '<span class="text-xs text-gray-500 ml-2">(Deleted)</span>' : ''}
+                </div>`).join('')}`;
+        const listHTML = group('Headers', 'header', headers) + group('Heelers', 'heeler', heelers);
 
         document.getElementById('participants-list').innerHTML = listHTML;
 
@@ -1927,8 +1947,11 @@ async function showParticipantsModal(eventId) {
             heelers: heelers
         };
 
-        // Show modal
-        document.getElementById('participants-modal').classList.remove('hidden');
+        // Show modal: focus Copy List, Escape closes, focus returns to View Participants afterwards
+        app.openDialog(document.getElementById('participants-modal'), {
+            initialFocus: document.getElementById('copy-participants-btn'),
+            onEscape: closeParticipantsModal
+        });
     } catch (error) {
         console.error('Error showing participants:', error);
         app.showNotification('Error loading participants', 'error');
@@ -1939,7 +1962,7 @@ async function showParticipantsModal(eventId) {
  * Close participants modal
  */
 function closeParticipantsModal() {
-    document.getElementById('participants-modal').classList.add('hidden');
+    app.closeDialog(document.getElementById('participants-modal'));
     window.currentParticipantsData = null;
 }
 
@@ -2072,5 +2095,6 @@ window.showParticipantsModal = showParticipantsModal;
 window.closeParticipantsModal = closeParticipantsModal;
 window.copyParticipantsList = copyParticipantsList;
 window.viewSelectedEventParticipants = viewSelectedEventParticipants;
+window.setEventsTab = setEventsTab;
 
 console.log('Events page script loaded');

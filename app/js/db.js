@@ -277,7 +277,47 @@ const dbHelpers = {
      * @returns {Promise<number>} - Number of records updated
      */
     async updateEvent(id, updates) {
+        // Scoring settings are locked once recording has begun, so recorded results can never be
+        // reinterpreted (e.g. times read as points). Enforced here, not just in the form.
+        if ('scoringType' in updates || 'pointsTracking' in updates) {
+            const current = await db.events.get(id);
+            if (current) {
+                const before = dbHelpers.normalizeScoring(current);
+                const after = dbHelpers.normalizeScoring({ ...current, ...updates });
+                const changed = before.scoringType !== after.scoringType || before.pointsTracking !== after.pointsTracking;
+                if (changed && await dbHelpers.hasRecordingStarted(id)) {
+                    const error = new Error('Scoring settings cannot be changed after results have been recorded.');
+                    error.code = 'SCORING_LOCKED';
+                    throw error;
+                }
+            }
+        }
         return await db.events.update(id, updates);
+    },
+
+    /**
+     * An event's scoring settings as they are actually used: time events have no tracking mode,
+     * and points events saved without one score Together.
+     * @param {{scoringType?: string, pointsTracking?: string|null}} event
+     */
+    normalizeScoring(event) {
+        const scoringType = event.scoringType === 'points' ? 'points' : 'time';
+        const pointsTracking = scoringType === 'points' ? (event.pointsTracking || 'together') : null;
+        return { scoringType, pointsTracking };
+    },
+
+    /**
+     * Whether recording has begun for an event, judged from its saved runs. True if any run has a
+     * result (a time, points, zero points, No Time or No Score) or is waiting for a rerun (it ran
+     * once, so a result existed). Unsaved entries live only on Record Runs and are checked there.
+     * @param {number} eventId
+     * @returns {Promise<boolean>}
+     */
+    async hasRecordingStarted(eventId) {
+        const has = (v) => v !== null && v !== undefined;
+        const runs = await db.runs.where('eventId').equals(eventId).toArray();
+        return runs.some(run => run.completed || run.isRerun || has(run.time) || has(run.rawTime)
+            || has(run.points) || has(run.headerPoints) || has(run.heelerPoints) || (run.penalties && run.penalties.length > 0));
     },
 
     /**
@@ -350,10 +390,15 @@ const dbHelpers = {
     async getRunsWithRopers(eventId) {
         const runs = await db.runs.where('eventId').equals(eventId).toArray();
 
+        // Look up every roper once (large draws used to do two lookups per run)
+        const roperIds = [...new Set(runs.flatMap(run => [run.headerId, run.heelerId]))];
+        const ropers = await db.ropers.bulkGet(roperIds);
+        const roperById = new Map(roperIds.map((id, i) => [id, ropers[i]]));
+
         // Enhance each run with roper details
-        const enhancedRuns = await Promise.all(runs.map(async (run) => {
-            const header = await db.ropers.get(run.headerId);
-            const heeler = await db.ropers.get(run.heelerId);
+        const enhancedRuns = runs.map((run) => {
+            const header = roperById.get(run.headerId);
+            const heeler = roperById.get(run.heelerId);
 
             // Add (Deleted) indicator to names if roper is deleted
             const headerName = header ? (header.deleted ? `${header.name} (Deleted)` : header.name) : 'Unknown';
@@ -368,7 +413,7 @@ const dbHelpers = {
                 headerDeleted: header ? header.deleted : false,
                 heelerDeleted: heeler ? heeler.deleted : false
             };
-        }));
+        });
 
         return enhancedRuns;
     },
@@ -390,11 +435,13 @@ const dbHelpers = {
     /**
      * Get individual roper statistics for an event
      * @param {number} eventId - Event ID
+     * @param {Object} [preloaded] - { event, runs } already loaded by the caller (optional)
      * @returns {Promise<Object>} - Object with headers and heelers arrays
      */
-    async getRoperStatistics(eventId) {
-        const event = await this.getEvent(eventId);
-        const runs = await this.getRunsWithRopers(eventId);
+    async getRoperStatistics(eventId, preloaded = {}) {
+        // Callers that already loaded the event and its runs can pass them in to avoid re-reading
+        const event = preloaded.event || await this.getEvent(eventId);
+        const runs = preloaded.runs || await this.getRunsWithRopers(eventId);
         const isPoints = !!(event && event.scoringType === 'points');
         const isSeparatePoints = isPoints && event.pointsTracking === 'separate';
 
@@ -428,25 +475,25 @@ const dbHelpers = {
                     headerStats[run.headerId].totalRuns++;
                     heelerStats[run.heelerId].totalRuns++;
                 }
+                // Runs not recorded yet count as neither scored nor NS
                 if (headerHas) {
                     headerStats[run.headerId].catches++;
                     headerStats[run.headerId].totalPoints += headerPts;
                     headerStats[run.headerId].points.push(headerPts);
-                } else {
+                } else if (run.completed) {
                     headerStats[run.headerId].noTimes++;
                 }
                 if (heelerHas) {
                     heelerStats[run.heelerId].catches++;
                     heelerStats[run.heelerId].totalPoints += heelerPts;
                     heelerStats[run.heelerId].points.push(heelerPts);
-                } else {
+                } else if (run.completed) {
                     heelerStats[run.heelerId].noTimes++;
                 }
             } else {
                 // Time mode (original logic)
                 const isCatch = run.completed && run.time !== null && run.time < 999999;
                 const isExplicitNoTime = run.completed && (run.time === null || run.time >= 999999);
-                const isIncomplete = !run.completed;
 
                 if (run.completed) {
                     headerStats[run.headerId].totalRuns++;
@@ -459,7 +506,8 @@ const dbHelpers = {
                     heelerStats[run.heelerId].catches++;
                     heelerStats[run.heelerId].totalTime += run.time;
                     heelerStats[run.heelerId].times.push(run.time);
-                } else if (isExplicitNoTime || isIncomplete) {
+                } else if (isExplicitNoTime) {
+                    // Runs not recorded yet count as neither a catch nor NT
                     headerStats[run.headerId].noTimes++;
                     heelerStats[run.heelerId].noTimes++;
                 }
@@ -512,12 +560,15 @@ const dbHelpers = {
     async getStats() {
         const allRopers = await db.ropers.toArray();
         const roperCount = allRopers.filter(r => !r.deleted).length;
-        const eventCount = await db.events.count();
+        // Active events only: completed events (including ones completed early) are excluded.
+        // Events saved before the status field existed count as active, as they do everywhere else.
+        const allEvents = await db.events.toArray();
+        const activeEventCount = allEvents.filter(e => e.status !== 'completed').length;
         const runCount = await db.runs.count();
 
         return {
             ropers: roperCount,
-            events: eventCount,
+            activeEvents: activeEventCount,
             runs: runCount
         };
     },

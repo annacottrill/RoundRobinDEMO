@@ -1,5 +1,5 @@
 const { test, expect } = require('./fixtures');
-const { openApp, navTo, seedEvent, confirmModal, toast, runCards, selectEvent } = require('./helpers');
+const { openApp, navTo, seedEvent, confirmModal, toast, runCards, selectEvent, openRun } = require('./helpers');
 
 test.describe('Record Runs (time events)', () => {
     test.beforeEach(async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe('Record Runs (time events)', () => {
     });
 
     test('lists every team in run order with progress at 0', async ({ page }) => {
-        await expect(page.locator('#record-teams-list')).toContainText('0 of 4 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('0 of 4 runs recorded');
         await expect(runCards(page).nth(0)).toContainText(/#1\s*Header A\s*&\s*Heeler X/);
         await expect(runCards(page).nth(3)).toContainText(/#4\s*Header B\s*&\s*Heeler X/);
     });
@@ -34,7 +34,7 @@ test.describe('Record Runs (time events)', () => {
         const recorded = runCards(page).first();
         await expect(recorded).toContainText('Final Time: 10.50s');
         await expect(recorded).toContainText('Raw: 5.50s | +5s One Leg');
-        await expect(page.locator('#record-teams-list')).toContainText('1 of 4 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('1 of 4 runs recorded');
     });
 
     test('rejects an empty or zero time', async ({ page }) => {
@@ -44,22 +44,37 @@ test.describe('Record Runs (time events)', () => {
 
         await card.locator('input[id^="raw-time-"]').fill('0');
         await card.getByRole('button', { name: 'Record' }).click();
-        await expect(page.locator('#record-teams-list')).toContainText('0 of 4 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('0 of 4 runs recorded');
     });
 
-    test('records a No Time after confirming', async ({ page }) => {
+    test('records a No Time straight away, with no confirmation', async ({ page }) => {
+        await openRun(page, 1);
         await runCards(page).nth(1).getByRole('button', { name: 'No Time' }).click();
-        await expect(confirmModal(page).modal).toContainText('Record as No Time (NT)?');
-        await confirmModal(page).confirm();
+        await expect(toast(page, 'No Time recorded')).toBeVisible();
+        await expect(confirmModal(page).modal).toBeHidden();
 
         await expect(runCards(page).nth(1)).toContainText('NT (No Time)');
-        await expect(page.locator('#record-teams-list')).toContainText('1 of 4 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('1 of 4 runs recorded');
     });
 
-    test('cancelling No Time leaves the run open', async ({ page }) => {
-        await runCards(page).nth(1).getByRole('button', { name: 'No Time' }).click();
-        await confirmModal(page).cancel();
-        await expect(runCards(page).nth(1).getByRole('button', { name: 'Record' })).toBeVisible();
+    test('changing a recorded time to No Time asks first, and Keep Editing leaves it unchanged', async ({ page }) => {
+        const card = runCards(page).first();
+        await card.locator('input[id^="raw-time-"]').fill('7.25');
+        await card.getByRole('button', { name: 'Record' }).click();
+        await runCards(page).first().getByRole('button', { name: 'Edit' }).click();
+        await runCards(page).first().getByRole('button', { name: 'No Time' }).click();
+
+        const dialog = confirmModal(page);
+        await expect(dialog.modal).toContainText('Change this run to No Time');
+        await expect(dialog.modal.getByRole('button', { name: 'Change to No Time' })).toBeVisible();
+        await dialog.cancel();
+        await runCards(page).first().getByRole('button', { name: 'Cancel' }).click();
+        await expect(runCards(page).first()).toContainText('Final Time: 7.25s');
+
+        await runCards(page).first().getByRole('button', { name: 'Edit' }).click();
+        await runCards(page).first().getByRole('button', { name: 'No Time' }).click();
+        await dialog.confirm();
+        await expect(runCards(page).first()).toContainText('NT (No Time)');
     });
 
     test('edits a recorded time', async ({ page }) => {
@@ -86,20 +101,21 @@ test.describe('Record Runs (time events)', () => {
 
         await expect(toast(page, 'Run marked for rerun')).toBeVisible();
         await expect(runCards(page).first()).toContainText('Needs time entry');
-        await expect(page.locator('#record-teams-list')).toContainText('0 of 4 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('0 of 4 runs recorded');
     });
 
-    test('See Results warns when runs are still missing', async ({ page }) => {
+    test('View Results opens straight away, with no warning, while runs are still missing', async ({ page }) => {
         const card = runCards(page).first();
         await card.locator('input[id^="raw-time-"]').fill('6');
         await card.getByRole('button', { name: 'Record' }).click();
-        await expect(page.locator('#record-teams-list')).toContainText('1 of 4 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('1 of 4 runs recorded');
 
         await page.locator('#see-results-btn').click();
-        await expect(confirmModal(page).modal).toContainText('Only 1 of 4 times have been entered');
-        await confirmModal(page).confirm();
-
         await expect(page.locator('#page-results')).toHaveClass(/active/);
-        await expect(page.locator('#results-container')).toContainText('Not all times have been entered');
+        await expect(confirmModal(page).modal).toBeHidden();
+        await expect(page.locator('#results-event-select option:checked')).toContainText('Saturday Roping');
+        // The Results page still says the results are incomplete
+        await expect(page.locator('#results-container')).toContainText('Preliminary Results');
+        await expect(page.locator('#results-container')).toContainText('1 of 4 runs recorded');
     });
 });

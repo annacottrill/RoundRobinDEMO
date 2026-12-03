@@ -21,7 +21,7 @@ test.describe('Navigation', () => {
     });
 
     test('unknown hash falls back to home', async ({ page }) => {
-        await page.goto('/#not-a-page');
+        await page.goto('/app/#not-a-page');
         await expect(page.locator('#page-home')).toHaveClass(/active/);
     });
 

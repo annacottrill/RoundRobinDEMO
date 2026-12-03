@@ -6,22 +6,27 @@
  * static assets and Network First for dynamic content.
  */
 
-const CACHE_NAME = 'round-robin-roping-v16';
-const RUNTIME_CACHE = 'round-robin-roping-runtime-v16';
+const CACHE_NAME = 'round-robin-roping-v43';
+const RUNTIME_CACHE = 'round-robin-roping-runtime-v39';
 
 // Assets to cache on install (App Shell)
+// The landing page lives at / and the app itself at /app/.
 const ASSETS_TO_CACHE = [
     '/',
     '/index.html',
+    '/app/',
+    '/app/index.html',
     '/manifest.json',
-    '/js/db.js',
-    '/js/router.js',
-    '/js/app.js',
-    '/js/pages/home.js',
-    '/js/pages/ropers.js',
-    '/js/pages/events.js',
-    '/js/pages/record.js',
-    '/js/pages/results.js',
+    '/assets/logo-horizontal-on-dark.svg',
+    '/assets/fonts/asap-condensed-700-latin.woff2',
+    '/app/js/db.js',
+    '/app/js/router.js',
+    '/app/js/app.js',
+    '/app/js/pages/home.js',
+    '/app/js/pages/ropers.js',
+    '/app/js/pages/events.js',
+    '/app/js/pages/record.js',
+    '/app/js/pages/results.js',
     // External CDN resources (will be cached when first loaded)
     'https://cdn.tailwindcss.com',
     'https://unpkg.com/dexie@3.2.4/dist/dexie.js'
@@ -103,8 +108,9 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(request)
                 .catch(() => {
-                    // If network fails, serve the cached index.html
-                    return caches.match('/index.html');
+                    // If network fails, serve the cached page for that part of the site
+                    const isApp = url.pathname === '/app' || url.pathname.startsWith('/app/');
+                    return caches.match(isApp ? '/app/index.html' : '/index.html');
                 })
         );
         return;

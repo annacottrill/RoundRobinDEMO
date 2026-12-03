@@ -35,17 +35,27 @@ const app = {
      */
     setupOnlineStatus() {
         const updateOnlineStatus = () => {
+            const statusPill = document.getElementById('connection-status');
             const statusDot = document.getElementById('online-status');
             const statusText = document.getElementById('status-text');
 
+            // Offline is amber, not red: the app keeps working and saving on this device.
             if (navigator.onLine) {
-                statusDot.classList.remove('bg-red-500');
+                statusDot.classList.remove('bg-amber-500');
                 statusDot.classList.add('bg-green-500');
                 statusText.textContent = 'Online';
+                if (statusPill) {
+                    statusPill.dataset.state = 'online';
+                    statusPill.title = 'Connected to the internet';
+                }
             } else {
                 statusDot.classList.remove('bg-green-500');
-                statusDot.classList.add('bg-red-500');
+                statusDot.classList.add('bg-amber-500');
                 statusText.textContent = 'Offline';
+                if (statusPill) {
+                    statusPill.dataset.state = 'offline';
+                    statusPill.title = 'Working offline. Everything is still saved on this device.';
+                }
             }
         };
 
@@ -105,7 +115,7 @@ const app = {
         } else if (type === 'error') {
             notification.classList.add('bg-red-600');
         } else {
-            notification.classList.add('bg-blue-600');
+            notification.classList.add('bg-brand-teal');
         }
 
         notification.textContent = message;
@@ -127,13 +137,206 @@ const app = {
         }, 3000);
     },
 
+    // Selections to apply once a page has filled its event dropdown (see navigateAndSelect)
+    pendingSelections: {},
+
     /**
-     * Show a confirmation dialog with custom modal
-     * @param {string} message - Message to display
-     * @param {string} title - Optional title (defaults to "Confirm Action")
-     * @returns {Promise<boolean>} - True if confirmed, false if cancelled
+     * Go to a page and select an event in its dropdown once the page has loaded its options.
+     * Replaces fixed setTimeout delays, which failed when a page loaded slowly.
+     * @param {string} page - Route, e.g. 'record' or 'results'
+     * @param {string} selectId - The page's event <select> id
+     * @param {number|string} value - Event ID to select
      */
-    async confirm(message, title = 'Confirm Action') {
+    navigateAndSelect(page, selectId, value) {
+        this.pendingSelections[selectId] = String(value);
+        if (window.router && router.currentPage === page) {
+            // Already there: the page won't reload, so apply now
+            this.applyPendingSelection(selectId);
+        } else {
+            router.navigate(page);
+        }
+    },
+
+    /**
+     * Called by a page after it fills its event dropdown. Selects the pending event (if any and if
+     * it is in the list) and fires 'change' so the page shows it.
+     * @param {string} selectId
+     * @returns {boolean} whether a selection was applied
+     */
+    applyPendingSelection(selectId) {
+        const value = this.pendingSelections[selectId];
+        if (value === undefined) return false;
+        delete this.pendingSelections[selectId];
+        const select = document.getElementById(selectId);
+        if (!select || !select.querySelector(`option[value="${value}"]`)) return false;
+        select.value = value;
+        select.dispatchEvent(new Event('change'));
+        return true;
+    },
+
+    /**
+     * Recording progress of an event: total runs, recorded (NT/NS count), outstanding, and pending reruns.
+     * @param {number} eventId
+     */
+    async getEventProgress(eventId) {
+        const runs = await dbHelpers.getRunsByEvent(eventId);
+        const recorded = runs.filter(r => r.completed).length;
+        return {
+            total: runs.length,
+            recorded,
+            outstanding: runs.length - recorded,
+            reruns: runs.filter(r => !r.completed && r.isRerun).length
+        };
+    },
+
+    /**
+     * Wording for completing an event while runs are outstanding (correct singular/plural; the
+     * rerun part is left out when there are none).
+     * @param {{ total, recorded, outstanding, reruns }} progress
+     */
+    earlyCompletionMessage({ total, recorded, outstanding, reruns }) {
+        const recordedText = `${recorded} of ${total} ${total === 1 ? 'run has' : 'runs have'} been recorded.`;
+        const outstandingText = `There ${outstanding === 1 ? 'is' : 'are'} ${outstanding} outstanding ${outstanding === 1 ? 'run' : 'runs'}`
+            + (reruns > 0 ? `, including ${reruns} pending ${reruns === 1 ? 'rerun' : 'reruns'}` : '') + '.';
+        return `${recordedText} ${outstandingText}\n\n`
+            + 'Completing this event now will finalize the results using only the recorded runs. '
+            + 'Outstanding runs will remain unrecorded, and further scoring changes will require reopening the event.\n\n'
+            + 'Are you sure you want to complete this event early?';
+    },
+
+    /**
+     * Complete an event (shared by View Results and Manage Events).
+     * All runs recorded: the normal confirmation. Runs outstanding: a stronger "Complete Event Early?"
+     * confirmation with the counts. Outstanding runs are left exactly as they are (never turned into
+     * NT/NS or zero), and results are not recalculated.
+     * @param {number} eventId
+     * @returns {Promise<boolean>} whether the event was completed
+     */
+    async completeEvent(eventId) {
+        const progress = await this.getEventProgress(eventId);
+        const confirmed = progress.outstanding === 0
+            ? await this.confirm(
+                'All runs have been recorded. Completing this event will finalize the results and prevent further scoring changes unless the event is reopened.',
+                'Complete Event?',
+                { confirmLabel: 'Complete Event', cancelLabel: 'Cancel' })
+            : await this.confirm(
+                this.earlyCompletionMessage(progress),
+                'Complete Event Early?',
+                { confirmLabel: 'Complete Event Early', cancelLabel: 'Cancel', destructive: true });
+        if (!confirmed) return false;
+
+        await dbHelpers.updateEvent(eventId, { status: 'completed' });
+        this.showNotification(progress.outstanding === 0 ? 'Event marked as completed!' : 'Event completed early', 'success');
+        if (typeof updateStats === 'function') updateStats();
+        return true;
+    },
+
+    /**
+     * Reactivate (reopen) a completed event so recording can resume (shared by both pages).
+     * @param {number} eventId
+     * @returns {Promise<boolean>} whether the event was reactivated
+     */
+    async reactivateEvent(eventId) {
+        const confirmed = await this.confirm(
+            'Reactivate this event? You will be able to record runs and make changes again.',
+            'Reactivate Event?',
+            { confirmLabel: 'Reactivate Event', cancelLabel: 'Cancel' });
+        if (!confirmed) return false;
+
+        await dbHelpers.updateEvent(eventId, { status: 'active' });
+        this.showNotification('Event reactivated!', 'success');
+        if (typeof updateStats === 'function') updateStats();
+        return true;
+    },
+
+    /**
+     * Escape text for safe use in HTML (names can contain quotes or < >)
+     * @param {*} text
+     * @returns {string}
+     */
+    escapeHtml(text) {
+        return String(text ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+
+    /**
+     * Open a dialog: shows it, moves focus inside, keeps Tab within it, closes on Escape,
+     * and returns focus to whatever was focused before when it closes (see closeDialog).
+     * @param {HTMLElement} modal - The backdrop element (with the `hidden` class when closed)
+     * @param {Object} [options]
+     * @param {HTMLElement} [options.initialFocus] - Element to focus first (defaults to the first focusable)
+     * @param {Function} [options.onEscape] - Called when Escape is pressed
+     */
+    openDialog(modal, { initialFocus, onEscape } = {}) {
+        if (modal._closeDialog) this.closeDialog(modal);
+        const previouslyFocused = document.activeElement;
+        const focusables = () => Array.from(modal.querySelectorAll(
+            'button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
+        )).filter(el => !el.disabled && el.offsetParent !== null);
+
+        const onKeydown = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (onEscape) onEscape();
+            } else if (e.key === 'Tab') {
+                const items = focusables();
+                if (items.length === 0) return;
+                const first = items[0];
+                const last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        };
+
+        modal.classList.remove('hidden');
+        modal.addEventListener('keydown', onKeydown);
+        const target = initialFocus || focusables()[0];
+        if (target) target.focus();
+
+        modal._closeDialog = () => {
+            modal.removeEventListener('keydown', onKeydown);
+            modal.classList.add('hidden');
+            if (previouslyFocused && document.contains(previouslyFocused) && previouslyFocused.focus) {
+                previouslyFocused.focus();
+            }
+        };
+    },
+
+    /**
+     * Close a dialog opened with openDialog
+     * @param {HTMLElement} modal
+     */
+    closeDialog(modal) {
+        const close = modal._closeDialog;
+        modal._closeDialog = null;
+        if (close) {
+            close();
+        } else {
+            modal.classList.add('hidden');
+        }
+    },
+
+    /**
+     * Show a confirmation dialog
+     * @param {string} message - Message to display
+     * @param {string} title - Dialog title (default 'Confirm Action')
+     * @param {Object} [options]
+     * @param {string} [options.confirmLabel='Confirm'] - Text for the confirm button
+     * @param {string} [options.cancelLabel='Cancel'] - Text for the cancel button
+     * @param {boolean} [options.destructive=false] - Red confirm button, and focus starts on Cancel
+     * @returns {Promise<boolean>} - Resolves true if confirmed, false if cancelled
+     */
+    async confirm(message, title = 'Confirm Action', { confirmLabel = 'Confirm', cancelLabel = 'Cancel', destructive = false } = {}) {
         return new Promise((resolve) => {
             const modal = document.getElementById('confirm-modal');
             const modalTitle = document.getElementById('confirm-modal-title');
@@ -141,32 +344,20 @@ const app = {
             const confirmBtn = document.getElementById('confirm-modal-confirm');
             const cancelBtn = document.getElementById('confirm-modal-cancel');
 
-            // Set message and title
+            // Set message, title and button labels
             modalTitle.textContent = title;
             modalMessage.textContent = message;
+            confirmBtn.textContent = confirmLabel;
+            cancelBtn.textContent = cancelLabel;
+            confirmBtn.classList.toggle('rr-btn-danger', destructive);
+            confirmBtn.classList.toggle('rr-btn-primary', !destructive);
 
-            // Show modal
-            modal.classList.remove('hidden');
-
-            // Handle confirm
-            const handleConfirm = () => {
+            const finish = (result) => {
                 cleanup();
-                resolve(true);
+                resolve(result);
             };
-
-            // Handle cancel
-            const handleCancel = () => {
-                cleanup();
-                resolve(false);
-            };
-
-            // Cleanup function to remove listeners and hide modal
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                confirmBtn.removeEventListener('click', handleConfirm);
-                cancelBtn.removeEventListener('click', handleCancel);
-                modal.removeEventListener('click', handleBackdropClick);
-            };
+            const handleConfirm = () => finish(true);
+            const handleCancel = () => finish(false);
 
             // Handle backdrop click (clicking outside the modal)
             const handleBackdropClick = (e) => {
@@ -175,10 +366,21 @@ const app = {
                 }
             };
 
+            // Cleanup function to remove listeners and hide modal
+            const cleanup = () => {
+                confirmBtn.removeEventListener('click', handleConfirm);
+                cancelBtn.removeEventListener('click', handleCancel);
+                modal.removeEventListener('click', handleBackdropClick);
+                this.closeDialog(modal);
+            };
+
             // Add event listeners
             confirmBtn.addEventListener('click', handleConfirm);
             cancelBtn.addEventListener('click', handleCancel);
             modal.addEventListener('click', handleBackdropClick);
+
+            // Show modal; Escape cancels. Destructive actions start focus on the safe choice.
+            this.openDialog(modal, { initialFocus: destructive ? cancelBtn : confirmBtn, onEscape: handleCancel });
         });
     },
 
@@ -391,18 +593,18 @@ const app = {
 
         if (storageElement) {
             if (storageInfo.unsupported) {
-                storageElement.textContent = 'Storage: N/A';
+                storageElement.textContent = 'Database storage: Not available';
             } else if (storageInfo.error) {
-                storageElement.textContent = 'Storage: Error';
+                storageElement.textContent = 'Database storage: Error';
             } else {
-                // Show as "X / Y" format for clarity
-                storageElement.textContent = `Storage: ${storageInfo.usageFormatted} / ${storageInfo.quotaFormatted}`;
+                // Show as "X / Y (Z%)" for context
+                storageElement.textContent = `Database storage: ${storageInfo.usageFormatted} / ${storageInfo.quotaFormatted} (${storageInfo.percentFormatted})`;
 
                 // Show warning if storage is over 80%
                 if (storageInfo.percentUsed > 80) {
-                    storageElement.classList.add('text-yellow-400');
+                    storageElement.classList.add('text-amber-700', 'font-semibold');
                 } else {
-                    storageElement.classList.remove('text-yellow-400');
+                    storageElement.classList.remove('text-amber-700', 'font-semibold');
                 }
             }
         }

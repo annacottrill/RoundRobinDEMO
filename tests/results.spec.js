@@ -58,7 +58,7 @@ test.describe('Results', () => {
         await navTo(page, 'results');
         await selectEvent(page, 'results-event-select', 'Finals');
 
-        await expect(page.locator('#results-container')).toContainText('Paying Top 1 Place');
+        await expect(page.locator('#results-event-summary')).toContainText('Paying top 1 place');
 
         // Header A: 2 catches, avg 6.50 — Header B: 1 catch + 1 NT, avg 8.00
         const headers = rankingRows(page, 'Header Rankings');
@@ -66,8 +66,8 @@ test.describe('Results', () => {
         await expect(headers.nth(0)).toContainText('Header A');
         await expect(headers.nth(0).locator('td')).toHaveText(['1', 'Header A', '2', '2', '0', '13.00s', '6.50s', '6.00s']);
         await expect(headers.nth(1).locator('td')).toHaveText(['2', 'Header B', '2', '1', '1', '8.00s', '8.00s', '8.00s']);
-        await expect(headers.nth(0)).toHaveClass(/bg-amber-50/); // money position
-        await expect(headers.nth(1)).not.toHaveClass(/bg-amber-50/);
+        await expect(headers.nth(0)).toHaveAttribute('data-money', 'true'); // money position
+        await expect(headers.nth(1)).not.toHaveAttribute('data-money', 'true');
 
         // Heeler Y: 2 catches (avg 7.50) beats Heeler X: 1 catch even though X has the faster run
         const heelers = rankingRows(page, 'Heeler Rankings');
@@ -93,8 +93,10 @@ test.describe('Results', () => {
 
         await expect(page.locator('#results-container')).toContainText('All times recorded!');
         await page.getByRole('button', { name: 'Mark as Completed' }).click();
+        await expect(confirmModal(page).modal).toContainText('Complete Event?');
         await confirmModal(page).confirm();
-        await expect(page.locator('#results-container')).toContainText('Event Completed');
+        await expect(page.locator('#results-container')).toContainText('Final Results');
+        await expect(page.locator('#results-container')).toContainText('Event completed');
 
         await navTo(page, 'record');
         await expect(page.locator('#record-event-select')).not.toContainText('Finals');

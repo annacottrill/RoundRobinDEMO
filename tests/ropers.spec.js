@@ -114,6 +114,24 @@ test.describe('Manage Ropers', () => {
         await expect(roperRow(page, 'Alex Johnson')).toHaveCount(1);
     });
 
+    test('names with apostrophes, quotes or angle brackets can be shown, edited and deleted', async ({ page }) => {
+        for (const name of ["Kelly O'Brien", 'Tex "Slick" <Jr>']) {
+            await addRoperViaForm(page, { name, position: 'heeler' });
+            await expect(page.locator('#ropers-list h4', { hasText: name })).toHaveText(name);
+        }
+        // Edit opens with the exact name
+        await page.getByRole('button', { name: `Edit Tex "Slick" <Jr>` }).click();
+        await expect(page.locator('#edit-roper-name')).toHaveValue('Tex "Slick" <Jr>');
+        await page.locator('#edit-roper-section').getByRole('button', { name: 'Cancel' }).click();
+
+        // Delete works (it used to break on the apostrophe)
+        await page.getByRole('button', { name: "Delete Kelly O'Brien" }).click();
+        await expect(confirmModal(page).modal).toContainText("Are you sure you want to delete Kelly O'Brien?");
+        await confirmModal(page).confirm();
+        await expect(toast(page, "Kelly O'Brien deleted successfully")).toBeVisible();
+        await expect(page.locator('#ropers-list h4')).toHaveText(['Tex "Slick" <Jr>']);
+    });
+
     test('warns when deleting a roper used in an event', async ({ page }) => {
         await seedEvent(page, { headers: ['Chris Baker'], heelers: ['David Lee'] });
         await navTo(page, 'home');
