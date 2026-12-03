@@ -501,3 +501,11 @@ for (const [label, viewport] of [['small phone', { width: 320, height: 700 }], [
     });
 }
 
+test('Help describes the time-event ranking correctly', async ({ page }) => {
+    await openApp(page, 'help');
+    const help = page.locator('#page-help');
+    await expect(help).toContainText('ranked by most catches, then by fastest average time');
+    await expect(help).toContainText('does not break ties');
+    await expect(help).not.toContainText('lowest total time wins');
+    await expect(help).not.toContainText('lowest total wins');
+});

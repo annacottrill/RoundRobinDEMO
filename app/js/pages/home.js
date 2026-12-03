@@ -34,7 +34,7 @@ async function updateStats() {
             ropersStat.textContent = stats.ropers;
         }
         if (eventsStat) {
-            eventsStat.textContent = stats.events;
+            eventsStat.textContent = stats.activeEvents;
         }
         if (runsStat) {
             runsStat.textContent = stats.runs;

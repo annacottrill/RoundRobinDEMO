@@ -59,6 +59,35 @@ test.describe('Offline', () => {
         await page.getByRole('alertdialog', { name: 'Reactivate Event?' }).getByRole('button', { name: 'Reactivate Event' }).click();
         await expect(page.locator('#results-status')).toHaveAttribute('data-state', 'ready');
 
+        // Help is available offline too
+        await page.goto('/app/#help');
+        await page.waitForFunction(() => window.router && window.router.currentPage === 'help');
+        await expect(page.locator('#page-help')).toContainText('Help & Getting Started');
+        await page.locator('#help-faq-button').click();
+        await expect(page.locator('#help-faq-content')).toBeVisible();
+        await expect(page.locator('#help-faq-content .rr-faq-group')).toHaveCount(4);
+        // Quick Start opens the guide step in place, with no connection
+        await page.locator('#page-help .rr-quick-card').nth(2).click();
+        await expect(page.locator('#help-step-record')).toBeFocused();
+        await expect(page.locator('#help-faq-content')).toBeHidden();
+
+        // Home counts the reactivated event as active
+        await page.goto('/app/#home');
+        await page.waitForFunction(() => window.router && window.router.currentPage === 'home');
+        await expect(page.locator('#stat-events')).toHaveText('1');
+
+        // The recorded event's scoring settings are locked, and information icons work by keyboard
+        await page.goto('/app/#events');
+        await page.waitForFunction(() => window.router && window.router.currentPage === 'events');
+        await page.getByRole('tab', { name: 'Manage Existing Events' }).click();
+        await page.locator('#modify-event-select').selectOption(String(eventId));
+        await expect(page.locator('#modify-scoring-locked-note')).toBeVisible();
+        await expect(page.locator('input[name="modify-event-scoring-type"][value="points"]')).toBeDisabled();
+        await page.locator('#page-events .tooltip[aria-label="More information: Select an Event"]').focus();
+        await expect(page.locator('#rr-tooltip')).toHaveClass(/visible/);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#rr-tooltip')).not.toHaveClass(/visible/);
+
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     });

@@ -47,6 +47,36 @@ async function pickEvent(page, name) {
 }
 
 test.describe('Tabs', () => {
+    test('a tab chosen while the page is still loading stays chosen (no switch back to Create)', async ({ page }) => {
+        await openEvents(page, { events: [{ name: 'Weekly', headers: ['Header A'], heelers: ['Heeler X'] }] });
+        await page.evaluate(() => window.router.navigate('home'));
+        await page.waitForFunction(() => window.router.currentPage === 'home');
+        // Hold the event list until the test lets it finish, so the click lands mid-load every time
+        await page.evaluate(() => {
+            const original = window.dbHelpers.getAllEvents.bind(window.dbHelpers);
+            let release;
+            window.__eventsGate = new Promise((r) => { release = r; });
+            window.__releaseEvents = release;
+            window.dbHelpers.getAllEvents = async () => { await window.__eventsGate; return original(); };
+        });
+        await page.evaluate(() => window.router.navigate('events'));
+        await page.waitForFunction(() => window.router.currentPage === 'events');
+        await tab(page, 'Manage Existing Events').click();
+        await expect(tab(page, 'Manage Existing Events')).toHaveAttribute('aria-selected', 'true');
+        await page.evaluate(() => window.__releaseEvents());
+        await expect(page.locator('#modify-event-select option', { hasText: 'Weekly' })).toBeAttached();
+        // Loading has finished (the list is filled) and the chosen tab is still showing
+        await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
+        await expect(tab(page, 'Manage Existing Events')).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('#events-panel-manage')).toBeVisible();
+        await expect(page.locator('#modify-event-select')).toBeVisible();
+        // A fresh visit still starts on Create New Event
+        await page.evaluate(() => window.router.navigate('home'));
+        await page.waitForFunction(() => window.router.currentPage === 'home');
+        await page.evaluate(() => window.router.navigate('events'));
+        await expect(tab(page, 'Create New Event')).toHaveAttribute('aria-selected', 'true');
+    });
+
     test('no duplicate page heading; opens on Create New Event when there are no events', async ({ page }) => {
         await openEvents(page);
         await expect(page.locator('#page-events').getByRole('heading', { name: 'Manage Events' })).toHaveCount(0);

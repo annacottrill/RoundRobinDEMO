@@ -544,6 +544,16 @@ function clearDraft(runId) {
     delete draftStore[runId];
 }
 
+/**
+ * Whether any of these runs has an unsaved entry. Manage Events uses this to lock scoring settings
+ * while typed-but-unrecorded values exist, so they can't be reinterpreted under another scoring type.
+ * @param {number[]} runIds
+ */
+function hasUnsavedEntriesFor(runIds) {
+    return runIds.some(id => hasDraft(id));
+}
+window.hasUnsavedEntriesFor = hasUnsavedEntriesFor;
+
 /** Count of runs with unsaved entries (for the leave-page warning). */
 function unsavedCount() {
     return Object.keys(draftStore).filter(id => hasDraft(parseInt(id))).length;

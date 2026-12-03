@@ -277,7 +277,47 @@ const dbHelpers = {
      * @returns {Promise<number>} - Number of records updated
      */
     async updateEvent(id, updates) {
+        // Scoring settings are locked once recording has begun, so recorded results can never be
+        // reinterpreted (e.g. times read as points). Enforced here, not just in the form.
+        if ('scoringType' in updates || 'pointsTracking' in updates) {
+            const current = await db.events.get(id);
+            if (current) {
+                const before = dbHelpers.normalizeScoring(current);
+                const after = dbHelpers.normalizeScoring({ ...current, ...updates });
+                const changed = before.scoringType !== after.scoringType || before.pointsTracking !== after.pointsTracking;
+                if (changed && await dbHelpers.hasRecordingStarted(id)) {
+                    const error = new Error('Scoring settings cannot be changed after results have been recorded.');
+                    error.code = 'SCORING_LOCKED';
+                    throw error;
+                }
+            }
+        }
         return await db.events.update(id, updates);
+    },
+
+    /**
+     * An event's scoring settings as they are actually used: time events have no tracking mode,
+     * and points events saved without one score Together.
+     * @param {{scoringType?: string, pointsTracking?: string|null}} event
+     */
+    normalizeScoring(event) {
+        const scoringType = event.scoringType === 'points' ? 'points' : 'time';
+        const pointsTracking = scoringType === 'points' ? (event.pointsTracking || 'together') : null;
+        return { scoringType, pointsTracking };
+    },
+
+    /**
+     * Whether recording has begun for an event, judged from its saved runs. True if any run has a
+     * result (a time, points, zero points, No Time or No Score) or is waiting for a rerun (it ran
+     * once, so a result existed). Unsaved entries live only on Record Runs and are checked there.
+     * @param {number} eventId
+     * @returns {Promise<boolean>}
+     */
+    async hasRecordingStarted(eventId) {
+        const has = (v) => v !== null && v !== undefined;
+        const runs = await db.runs.where('eventId').equals(eventId).toArray();
+        return runs.some(run => run.completed || run.isRerun || has(run.time) || has(run.rawTime)
+            || has(run.points) || has(run.headerPoints) || has(run.heelerPoints) || (run.penalties && run.penalties.length > 0));
     },
 
     /**
@@ -520,12 +560,15 @@ const dbHelpers = {
     async getStats() {
         const allRopers = await db.ropers.toArray();
         const roperCount = allRopers.filter(r => !r.deleted).length;
-        const eventCount = await db.events.count();
+        // Active events only: completed events (including ones completed early) are excluded.
+        // Events saved before the status field existed count as active, as they do everywhere else.
+        const allEvents = await db.events.toArray();
+        const activeEventCount = allEvents.filter(e => e.status !== 'completed').length;
         const runCount = await db.runs.count();
 
         return {
             ropers: roperCount,
-            events: eventCount,
+            activeEvents: activeEventCount,
             runs: runCount
         };
     },

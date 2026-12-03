@@ -91,6 +91,10 @@
                        peer-focus-visible:ring-2 peer-focus-visible:ring-brand-teal peer-focus-visible:ring-offset-2;
             }
 
+            /* Locked (disabled) settings: the chosen option stays filled so it's clear what's set */
+            .rr-segmented input:disabled + .rr-segmented-option { @apply cursor-not-allowed; }
+            .rr-segmented input:disabled:not(:checked) + .rr-segmented-option { @apply text-gray-500 hover:bg-transparent; }
+
             /* Tabs */
             .rr-tabs { @apply flex gap-1 border-b border-brand-border overflow-x-auto; }
             .rr-tab {
@@ -174,8 +178,53 @@
             .rr-penalty input:checked + .rr-penalty-chip { @apply bg-brand-petrol border-brand-petrol text-white; }
             .rr-penalty input:focus-visible + .rr-penalty-chip { @apply ring-2 ring-brand-teal ring-offset-2; }
             /* The check mark's space is always reserved, so selecting a penalty never changes the toggle's width */
-            .rr-penalty .rr-check { @apply inline w-4 h-4 shrink-0 invisible; }
-            .rr-penalty input:checked + .rr-penalty-chip .rr-check { @apply visible; }
+            /* ===== Help ===== */
+            .rr-help-link { @apply font-semibold text-brand-teal underline decoration-brand-teal/40 underline-offset-2 hover:text-brand-petrol hover:decoration-brand-petrol focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal rounded-sm; }
+            .rr-help-icon { @apply inline-flex items-center justify-center w-10 h-10 rounded-lg bg-brand-pale text-brand-teal shrink-0; }
+            .rr-quick-card {
+                @apply flex flex-col justify-start w-full h-full text-left rounded-lg border border-brand-border bg-white p-4 transition-colors
+                       hover:border-brand-teal hover:bg-brand-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal;
+            }
+            .rr-quick-number { @apply inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-petrol text-white text-sm font-bold; }
+            .rr-help-toggle {
+                @apply w-full flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 rounded-lg text-left hover:bg-brand-white
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-teal;
+            }
+            .rr-help-toggle[aria-expanded="true"] { @apply rounded-b-none; }
+            .rr-help-toggle[aria-expanded="true"] .rr-help-chevron { @apply rotate-180; }
+            .rr-steps > li + li { @apply border-t border-brand-border; }
+            .rr-step { @apply flex gap-4 py-5; }
+            .rr-step-number { @apply inline-flex items-center justify-center w-9 h-9 rounded-full bg-brand-petrol text-white font-bold shrink-0; }
+            .rr-step-title { @apply text-lg font-bold text-brand-petrol leading-9 scroll-mt-4 focus:outline-none; }
+            /* Brief highlight on the step a Quick Start card opened */
+            .rr-step.rr-step-highlight { animation: rr-step-flash 1.6s ease-out; }
+            @keyframes rr-step-flash { from { background-color: rgb(var(--brand-pale-rgb)); } to { background-color: transparent; } }
+            @media (prefers-reduced-motion: reduce) { .rr-step.rr-step-highlight { animation: none; } }
+            .rr-help-list { @apply list-decimal pl-5 space-y-2 text-gray-800 marker:text-gray-500 marker:font-semibold; }
+            .rr-callout { @apply mt-3 flex gap-2.5 rounded-lg px-3 py-2.5 text-sm text-gray-800; }
+            .rr-callout-info { @apply bg-brand-pale/60; }
+            .rr-callout-caution { background-color: #F9F2EE; box-shadow: inset 3px 0 0 var(--brand-copper); }
+            .rr-callout-danger { @apply bg-red-50 text-red-900 ring-1 ring-inset ring-red-200; }
+            .rr-ref { @apply rounded-lg border border-brand-border p-4; }
+            .rr-ref-list { @apply space-y-1.5 text-sm; }
+            .rr-ref-list > div { @apply sm:flex sm:gap-2; }
+            .rr-ref-list dt { @apply font-semibold text-brand-petrol sm:w-44 shrink-0; }
+            .rr-ref-list dd { @apply text-gray-700; }
+            /* FAQ: each category is its own bordered group with a tinted header; questions sit on white */
+            .rr-faq-group { @apply rounded-lg border border-brand-border bg-white overflow-hidden; }
+            .rr-faq-group-title { @apply flex items-center gap-2.5 px-4 py-2.5 bg-brand-pale/60 border-b border-brand-border text-base font-bold text-brand-petrol; }
+            .rr-faq-group-icon { @apply inline-flex items-center justify-center w-7 h-7 rounded-md bg-white text-brand-teal shrink-0; }
+            .rr-faq-list { @apply divide-y divide-brand-border bg-white; }
+            .rr-faq summary {
+                @apply flex items-center gap-3 px-4 py-3 min-h-[44px] cursor-pointer list-none font-medium text-brand-petrol hover:bg-brand-white
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-teal;
+            }
+            .rr-faq summary::-webkit-details-marker { display: none; }
+            .rr-faq[open] .rr-faq-chevron { @apply rotate-180; }
+            .rr-faq-answer { @apply px-4 pb-4 pr-12 text-gray-700 space-y-2; }
+            .rr-tip { @apply flex gap-3; }
+            .rr-tip-check { @apply inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-pale text-brand-teal shrink-0 mt-0.5; }
+
             /* ===== View Results ===== */
             /* Same fixed column widths in both tables; Rank + Name stay pinned while statistics scroll on phones */
             .rr-standings { @apply table-fixed min-w-[40rem]; }
@@ -206,6 +255,8 @@
             .rr-detail-toggle[aria-expanded="true"] .rr-chevron { @apply rotate-180; }
             .rr-detail-body { @apply px-3 pb-3; }
 
+            .rr-penalty .rr-check { @apply inline w-4 h-4 shrink-0 invisible; }
+            .rr-penalty input:checked + .rr-penalty-chip .rr-check { @apply visible; }
         }
     </style>
 
@@ -278,6 +329,13 @@
             align-items: center;
             justify-content: center;
             cursor: help;
+            border-radius: 9999px;
+        }
+        /* Keyboard focus ring, matching the app's other controls (outline, so nothing moves) */
+        .tooltip:focus { outline: none; }
+        .tooltip:focus-visible {
+            outline: 2px solid rgb(var(--brand-teal-rgb));
+            outline-offset: 2px;
         }
 
         /* Hide the inline tooltip text (JavaScript will read and display it) */
@@ -362,7 +420,7 @@
     <!-- Main App Container -->
     <div id="app" class="min-h-screen flex">
 
-<!-- Sidebar Navigation -->
+        <!-- Sidebar Navigation -->
         <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-brand-petrol text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
             <!-- Sidebar Header -->
             <div class="px-4 pt-4 pb-3 flex justify-between items-center">
@@ -648,7 +706,13 @@
                     <div id="events-panel-create" role="tabpanel" aria-labelledby="events-tab-create" class="space-y-4 sm:space-y-6">
                 <form id="create-event-form" class="rr-card">
                     <section aria-labelledby="create-scoring-heading">
-                        <h3 id="create-scoring-heading" class="rr-section-title">Scoring Settings</h3>
+                        <h3 id="create-scoring-heading" class="rr-section-title">
+                            Scoring Settings
+                            <span class="tooltip">
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                <span class="tooltip-text">Choose Time or Points (and for Points, Together or Separate). You can change these later until the first result is recorded. After that they're locked.</span>
+                            </span>
+                        </h3>
                     <div class="flex flex-col sm:flex-row gap-4 sm:gap-8">
                         <fieldset>
                             <legend class="rr-label">Scoring Type</legend>
@@ -701,15 +765,12 @@
                                 <input type="date" id="event-date" required class="rr-input">
                             </div>
                             <div>
-                                <label for="event-places-to-pay" class="rr-label flex items-center gap-2">
-                                    Places to Pay
-                                    <span class="tooltip">
+                                <div class="flex items-center gap-2 mb-1"><label for="event-places-to-pay" class="rr-label !mb-0">Places to Pay</label><span class="tooltip">
                                 <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                                 </svg>
                                 <span class="tooltip-text">Number of top places that will receive payouts (e.g., enter "3" to pay top 3 places). Leave empty if paying all participants or if payouts don&#39;t apply to this event.</span>
-                            </span>
-                                </label>
+                            </span></div>
                                 <input type="number" id="event-places-to-pay" min="1" value="3" placeholder="Optional"
                                        oninput="generatePayoutFields()" class="rr-input">
                             </div>
@@ -917,7 +978,7 @@
                                 <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                                 </svg>
-                                <span class="tooltip-text">Edit existing events to change name, date, penalties, or participating ropers. Warning: Changing ropers or penalties will regenerate teams and delete all recorded times.</span>
+                                <span class="tooltip-text">Edit existing events to change name, date, penalties, or participating ropers. Warning: Changing ropers or penalties will regenerate teams and delete all recorded times. Scoring settings can&#39;t be changed after results have been recorded.</span>
                             </span>
                             </h2>
                             <div id="modify-event-picker">
@@ -975,9 +1036,15 @@
                             <!-- Active Event Editing View -->
                             <div id="event-editing-view">
                                 <section aria-labelledby="modify-scoring-heading">
-                                    <h3 id="modify-scoring-heading" class="rr-section-title">Scoring Settings</h3>
+                                    <h3 id="modify-scoring-heading" class="rr-section-title">
+                                        Scoring Settings
+                                        <span class="tooltip">
+                                            <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                            <span class="tooltip-text">Time or Points, and for Points, Together or Separate. These can be changed until the first result is recorded. After that they're locked so recorded results can't be read the wrong way.</span>
+                                        </span>
+                                    </h3>
                                 <div class="flex flex-col sm:flex-row gap-4 sm:gap-8">
-                        <fieldset>
+                        <fieldset id="modify-scoring-type-fieldset">
                             <legend class="rr-label">Scoring Type</legend>
                             <div class="rr-segmented">
                                 <label>
@@ -991,7 +1058,7 @@
                             </div>
                         </fieldset>
                         <div id="modify-points-tracking-section" class="hidden">
-                        <fieldset>
+                        <fieldset id="modify-points-tracking-fieldset">
                             <legend class="rr-label">Track Headers &amp; Heelers</legend>
                             <div class="rr-segmented">
                                 <label>
@@ -1006,6 +1073,12 @@
                         </fieldset>
                         </div>
                     </div>
+                                <div id="modify-scoring-locked-note" class="hidden">
+                                    <p class="mt-3 flex items-start gap-2 text-sm text-gray-700">
+                                        <svg class="w-4 h-4 mt-0.5 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                        <span>Scoring settings cannot be changed after results have been recorded.</span>
+                                    </p>
+                                </div>
                                 </section>
 
                                 <section class="rr-section" aria-labelledby="modify-details-heading">
@@ -1020,15 +1093,12 @@
                                             <input type="date" id="modify-event-date-input" class="rr-input">
                                         </div>
                                         <div>
-                                            <label for="modify-event-places-to-pay" class="rr-label flex items-center gap-2">
-                                                Places to Pay
-                                                <span class="tooltip">
+                                            <div class="flex items-center gap-2 mb-1"><label for="modify-event-places-to-pay" class="rr-label !mb-0">Places to Pay</label><span class="tooltip">
                                 <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                                 </svg>
                                 <span class="tooltip-text">Number of top places that will receive payouts. Leave empty if paying all participants or if payouts don&#39;t apply.</span>
-                            </span>
-                                            </label>
+                            </span></div>
                                             <input type="number" id="modify-event-places-to-pay" min="1" placeholder="Optional"
                                                    oninput="generateModifyPayoutFields()" class="rr-input">
                                         </div>
@@ -1214,13 +1284,10 @@
                     <section class="rr-card !py-4" aria-label="Event">
                         <div class="flex flex-col md:flex-row md:items-end gap-3 md:gap-6">
                             <div class="flex-1 min-w-0">
-                                <label for="record-event-select" class="rr-label flex items-center gap-2">
-                                    Event
-                                    <span class="tooltip">
+                                <div class="flex items-center gap-2 mb-1"><label for="record-event-select" class="rr-label !mb-0">Event</label><span class="tooltip">
                                         <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
                                         <span class="tooltip-text">Only active events are listed. Enter each run's result and press Record (or Enter). Completed events can be reactivated from View Results or Manage Events.</span>
-                                    </span>
-                                </label>
+                                    </span></div>
                                 <select id="record-event-select" class="rr-input rr-select">
                                     <option value="">Choose an event...</option>
                                 </select>
@@ -1298,396 +1365,359 @@
 
             <!-- Help Page -->
             <div id="page-help" class="page">
-                <div class="max-w-5xl mx-auto">
-                    <div class="bg-white rounded-lg shadow-md p-6">
-                        <h2 class="text-3xl font-bold text-brand-petrol mb-2">How to Use Round Robin Roping</h2>
-                        <p class="text-gray-600 mb-6">A complete guide to managing your team roping events from start to finish</p>
-
-                        <!-- What is Round Robin -->
-                        <div class="bg-brand-pale border-l-4 border-brand-teal p-4 mb-6">
-                            <h3 class="font-bold text-lg mb-2 text-brand-petrol">What is Round Robin Format?</h3>
-                            <p class="text-gray-700">
-                                Round Robin means every header will be paired with every heeler exactly once. This ensures fair competition and allows everyone to rope with each other. The app automatically generates all team pairings and tracks their performance throughout the event.
-                            </p>
-                        </div>
-
-                        <!-- Complete Workflow -->
-                        <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
-                            <button onclick="toggleHelpSection('workflow')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Complete Workflow: Start to Finish</h3>
-                                <svg id="workflow-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div id="workflow-content" class="hidden p-5 border-t border-gray-300">
-
-                            <!-- Step 1: Add Ropers -->
-                            <div class="mb-6 bg-gray-50 rounded-lg p-5">
-                                <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">1</span>
-                                    <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Add Ropers</h4>
-                                        <p class="text-sm text-gray-600 mb-3">First, add all participants who will be roping at your event.</p>
-
-                                        <div class="bg-white p-4 rounded border border-gray-200">
-                                            <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
-                                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#ropers" onclick="router.navigate('ropers')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"Manage Ropers"</a> in the navigation menu</li>
-                                                <li>In the "Add New Roper" section, enter the roper's name</li>
-                                                <li>Select their position: <span class="font-semibold">Header</span> or <span class="font-semibold">Heeler</span></li>
-                                                <li>Set their skill level (1-10) to help you remember their experience</li>
-                                                <li>Click <span class="font-semibold">"Add Roper"</span></li>
-                                                <li>Repeat for all participants</li>
-                                            </ol>
-                                            <div class="mt-3 pt-3 border-t border-gray-200">
-                                                <p class="text-xs text-gray-500"><strong>Note:</strong> You cannot add two ropers with the same name in the same position. Skill levels are for reference only and don't affect team generation.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Step 2: Create Event -->
-                            <div class="mb-6 bg-gray-50 rounded-lg p-5">
-                                <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">2</span>
-                                    <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Create Event</h4>
-                                        <p class="text-sm text-gray-600 mb-3">Set up your event details and select which ropers will participate.</p>
-
-                                        <div class="bg-white p-4 rounded border border-gray-200">
-                                            <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
-                                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#events" onclick="router.navigate('events')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"Manage Events"</a> in the navigation menu</li>
-                                                <li>Choose your <span class="font-semibold">Scoring Type</span> at the top of the form:
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li><strong>Time:</strong> teams are ranked by run time (lowest wins). Penalties add seconds to the final time.</li>
-                                                        <li><strong>Points:</strong> teams are ranked by points (highest wins). Penalties are hidden — they're not used in points scoring.</li>
-                                                    </ul>
-                                                </li>
-                                                <li>If you picked <strong>Points</strong>, also choose <span class="font-semibold">Track Headers &amp; Heelers</span>:
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li><strong>Together:</strong> one shared score per run (both header and heeler get the same points)</li>
-                                                        <li><strong>Separate:</strong> the header and heeler each get their own score on every run</li>
-                                                    </ul>
-                                                </li>
-                                                <li>Enter an event name (e.g., "Saturday Morning Roping")</li>
-                                                <li>Optionally set the event date</li>
-                                                <li>For Time events, configure penalties if needed (One Leg, Barrier, etc.) — these add seconds to run times. Skipped for Points events.</li>
-                                                <li>In the "Select Ropers" section, check the boxes for headers who will participate
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li>Use the search box to quickly find ropers</li>
-                                                        <li>Click "Select All" to choose all headers at once</li>
-                                                        <li>Click "Add Header" to quickly add a new roper without leaving the page</li>
-                                                    </ul>
-                                                </li>
-                                                <li>Repeat for heelers - select which heelers will participate</li>
-                                                <li>Review the counter badges showing how many headers and heelers are selected</li>
-                                                <li>Click <span class="font-semibold">"Generate Event"</span></li>
-                                                <li>The app will automatically create all team pairings (every header with every heeler)</li>
-                                            </ol>
-                                            <div class="mt-3 pt-3 border-t border-gray-200">
-                                                <p class="text-xs text-gray-500"><strong>Tip:</strong> You need at least one header and one heeler to create an event. With 3 headers and 4 heelers, you'll get 12 teams (3×4). The scoring type and tracking choice can be changed later from "Edit Event Details."</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Step 3: Record Runs -->
-                            <div class="mb-6 bg-gray-50 rounded-lg p-5">
-                                <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">3</span>
-                                    <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Record Runs</h4>
-                                        <p class="text-sm text-gray-600 mb-3">Enter results as teams complete their runs during the event. The inputs change based on the event's scoring type.</p>
-
-                                        <div class="bg-white p-4 rounded border border-gray-200">
-                                            <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
-                                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#record" onclick="router.navigate('record')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"Record Runs"</a> in the navigation menu</li>
-                                                <li>Select your event from the dropdown — the page title updates to "Record Times" or "Record Points" so you know which mode you're in</li>
-                                                <li>You'll see all teams that need to run, displayed as cards</li>
-                                                <li><strong>For Time events:</strong>
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li>Enter the raw time in seconds (e.g., "8.5" for 8.5 seconds)</li>
-                                                        <li>Check any penalty boxes — the penalty seconds will be added automatically</li>
-                                                        <li>Click "Record" to save, or "No Time" (NT) if the team didn't catch</li>
-                                                    </ul>
-                                                </li>
-                                                <li><strong>For Points events (Together):</strong>
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li>Enter a single <strong>Points</strong> value for the team</li>
-                                                        <li>Click "Record" to save, or "No Score" (NS) to mark complete with no score</li>
-                                                    </ul>
-                                                </li>
-                                                <li><strong>For Points events (Separate):</strong>
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li>Enter <strong>Header Points</strong> and <strong>Heeler Points</strong> separately for the run</li>
-                                                        <li>Click "Record" to save, or "No Score" (NS) to mark complete with no score</li>
-                                                    </ul>
-                                                </li>
-                                                <li>Recorded runs show their result inline and can be edited or marked for rerun</li>
-                                                <li>Continue recording until every team has run</li>
-                                            </ol>
-                                            <div class="mt-3 pt-3 border-t border-gray-200">
-                                                <p class="text-xs text-gray-500"><strong>Note:</strong> You can edit a run later by clicking "Edit" on a completed card. The latest entry always overwrites the previous one. Click "Rerun" to clear the result and have the team go again.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Step 4: View Results -->
-                            <div class="mb-6 bg-gray-50 rounded-lg p-5">
-                                <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">4</span>
-                                    <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">View Results</h4>
-                                        <p class="text-sm text-gray-600 mb-3">Check standings, statistics, and individual roper performance.</p>
-
-                                        <div class="bg-white p-4 rounded border border-gray-200">
-                                            <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
-                                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Click <a href="#results" onclick="router.navigate('results')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"View Results"</a> in the navigation menu</li>
-                                                <li>Select your event from the dropdown</li>
-                                                <li>View the Header and Heeler rankings tables. The columns adapt to the event's scoring type:
-                                                    <ul class="list-disc list-inside ml-4 mt-1 text-xs">
-                                                        <li><strong>Time events:</strong> Catch / NT / Total / Avg / Best — lower times rank higher</li>
-                                                        <li><strong>Points events:</strong> Scored / NS / Total Pts / Avg Pts / Best Pts — higher points rank higher</li>
-                                                    </ul>
-                                                </li>
-                                                <li>Scroll down to the "Individual Run Details" section to see each roper's per-run results and their partner</li>
-                                                <li>Click <span class="font-semibold">"Export Results to CSV"</span> to download a spreadsheet — the file uses points columns automatically for points events</li>
-                                            </ol>
-                                            <div class="mt-3 pt-3 border-t border-gray-200">
-                                                <p class="text-xs text-gray-500"><strong>Note:</strong> For Time events, lowest total time wins. For Points events, highest total points wins. Ties are broken by the appropriate average (lower avg time, or higher avg points). Results update as you record new entries.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Step 5: Complete Event -->
-                            <div class="mb-6 bg-gray-50 rounded-lg p-5">
-                                <div class="flex items-start gap-3 mb-3">
-                                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-teal text-white flex items-center justify-center text-lg font-bold">5</span>
-                                    <div class="flex-1">
-                                        <h4 class="text-xl font-bold text-brand-petrol mb-2">Complete Event</h4>
-                                        <p class="text-sm text-gray-600 mb-3">Mark the event as finished to keep your event list organized.</p>
-
-                                        <div class="bg-white p-4 rounded border border-gray-200">
-                                            <p class="font-semibold text-sm text-gray-700 mb-2">Step-by-step:</p>
-                                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 ml-2">
-                                                <li>Stay on <a href="#results" onclick="router.navigate('results')" class="font-semibold text-brand-teal hover:text-brand-petrol underline cursor-pointer">"View Results"</a> (or navigate there if you've left)</li>
-                                                <li>Make sure your event is selected in the dropdown</li>
-                                                <li>Once all runs are recorded, a green banner will appear at the top</li>
-                                                <li>Click the <span class="font-semibold">"Mark as Completed"</span> button in the banner</li>
-                                                <li>Completed events are preserved with all their data but moved to a "completed" state</li>
-                                            </ol>
-                                            <div class="mt-3 pt-3 border-t border-gray-200">
-                                                <p class="text-xs text-gray-500"><strong>Alternative:</strong> You can also mark events as completed from the "Manage Events" page under "Manage Existing Events."</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- Page-by-Page Reference -->
-                        <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
-                            <button onclick="toggleHelpSection('pageguide')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Page Reference Guide</h3>
-                                <svg id="pageguide-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div id="pageguide-content" class="hidden p-5 border-t border-gray-300">
-
-                            <div class="space-y-4">
-                                <!-- Manage Ropers -->
-                                <div class="border border-gray-200 rounded-lg p-4">
-                                    <h4 class="font-bold text-lg text-gray-800 mb-2">Manage Ropers</h4>
-                                    <p class="text-sm text-gray-600 mb-2">Your roper database. Add, edit, or remove participants.</p>
-                                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-2">
-                                        <li><strong>Add Roper:</strong> Fill out the form and click "Add Roper"</li>
-                                        <li><strong>Edit Roper:</strong> Click the edit button on any roper, make changes, and save</li>
-                                        <li><strong>Delete Roper:</strong> Click the delete button (existing events won't be affected)</li>
-                                        <li><strong>View All Ropers:</strong> See complete list with position and skill level</li>
-                                    </ul>
-                                </div>
-
-                                <!-- Manage Events -->
-                                <div class="border border-gray-200 rounded-lg p-4">
-                                    <h4 class="font-bold text-lg text-gray-800 mb-2">Manage Events</h4>
-                                    <p class="text-sm text-gray-600 mb-2">Set up new events and manage existing ones.</p>
-                                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-2">
-                                        <li><strong>Scoring Type:</strong> Choose Time (lowest wins) or Points (highest wins) at the top of the form</li>
-                                        <li><strong>Track Headers &amp; Heelers:</strong> For Points events, pick Together (one shared score) or Separate (own score for each)</li>
-                                        <li><strong>Event Details:</strong> Name, date, and optional Places to Pay</li>
-                                        <li><strong>Penalties:</strong> Configure time penalties (One Leg, Barrier, etc.) — shown only for Time events</li>
-                                        <li><strong>Select Ropers:</strong> Choose participating headers and heelers with search, select all, and quick add features</li>
-                                        <li><strong>Generate Event:</strong> Creates all team pairings automatically</li>
-                                        <li><strong>Manage Existing:</strong> Edit (including scoring type) or mark events as completed</li>
-                                    </ul>
-                                </div>
-
-                                <!-- Record Runs -->
-                                <div class="border border-gray-200 rounded-lg p-4">
-                                    <h4 class="font-bold text-lg text-gray-800 mb-2">Record Runs</h4>
-                                    <p class="text-sm text-gray-600 mb-2">Enter results during the event. The card UI adapts to the event's scoring type.</p>
-                                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-2">
-                                        <li><strong>Select Event:</strong> Choose which event you're recording for — the page title shows "Record Times" or "Record Points"</li>
-                                        <li><strong>Team Cards:</strong> Each team is displayed as a card showing the header and heeler</li>
-                                        <li><strong>Time events:</strong> Enter raw time in seconds and check any penalty boxes; click Record or No Time</li>
-                                        <li><strong>Points (Together):</strong> Enter a single Points value for the team; click Record or No Score</li>
-                                        <li><strong>Points (Separate):</strong> Enter Header Points and Heeler Points individually; click Record or No Score</li>
-                                        <li><strong>Edit / Rerun:</strong> Update a saved result, or clear it and have the team go again</li>
-                                    </ul>
-                                </div>
-
-                                <!-- View Results -->
-                                <div class="border border-gray-200 rounded-lg p-4">
-                                    <h4 class="font-bold text-lg text-gray-800 mb-2">View Results</h4>
-                                    <p class="text-sm text-gray-600 mb-2">See standings and statistics.</p>
-                                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-2">
-                                        <li><strong>Header &amp; Heeler Rankings:</strong> Two ranked tables. Time events show Catch / NT / Total / Avg / Best (lowest time wins). Points events show Scored / NS / Total Pts / Avg Pts / Best Pts (highest points wins).</li>
-                                        <li><strong>Individual Run Details:</strong> Each roper's per-run results with their partner</li>
-                                        <li><strong>Export to CSV:</strong> Download a spreadsheet — columns match the event's scoring type</li>
-                                        <li><strong>Real-time Updates:</strong> Results refresh as new entries are recorded</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- FAQs -->
-                        <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
-                            <button onclick="toggleHelpSection('faqs')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Frequently Asked Questions</h3>
-                                <svg id="faqs-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div id="faqs-content" class="hidden p-5 border-t border-gray-300">
-                            <div class="space-y-3">
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">What's the difference between Time and Points scoring?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        <strong>Time:</strong> teams enter a raw time in seconds, penalties add seconds, and the lowest total wins. <strong>Points:</strong> teams enter a points value and the highest total wins — penalties are not used. For Points events you also choose <em>Together</em> (one shared score per run, applied to both header and heeler) or <em>Separate</em> (header and heeler each get their own score). You can change the scoring type later from "Edit Event Details."
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">What does "NS" / "No Score" mean?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        "No Score" is the Points-event equivalent of "No Time" (NT). It marks the run as complete with no score recorded — useful when a team participated but the run shouldn't count toward their total or average.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">Can I edit an event after creating it?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        Yes! Go to "Manage Events" and select the event from "Manage Existing Events." You can change the name, date, or penalties. <span class="font-semibold">Warning:</span> Changing participating ropers will regenerate all teams and delete recorded times.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">Does this work offline?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        Yes! This is a Progressive Web App (PWA) that works completely offline after the initial load. All data is stored locally on your device using IndexedDB.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">Can I export my results?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        Yes! Go to "View Results", select your event, and scroll to the bottom. Click the purple "Export to CSV" button to download a spreadsheet file with all team standings, times, and individual roper statistics. You can open this file in Excel, Google Sheets, or any spreadsheet program.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">Can I add a roper during event creation?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        Yes! Click the "Add Header" or "Add Heeler" button below the selection lists. The new roper will be automatically selected for your event.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">How do I find ropers in a large list?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        Use the search boxes to quickly filter ropers by name. The roper selection areas show up to 10 ropers before scrolling kicks in, and the search works across all ropers.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">How do penalties work?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        When creating an event, you can configure penalties (e.g., One Leg = 5 seconds). When recording a run, check the penalty boxes and those seconds will be automatically added to the final time.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">Can I have duplicate roper names?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        You cannot add two ropers with the same name in the same position (e.g., two headers named "John"). However, you can have a header and heeler with the same name.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">I accidentally marked my event as completed. How do I reopen it?</h4>
-                                    <p class="text-sm text-gray-600">
-                                        No problem! Go to "Manage Events" and select your completed event from "Manage Existing Events" (it will be in the "Completed Events" section of the dropdown). Once selected, click the "Mark as Active" button to reopen it. All your data will still be there.
-                                    </p>
-                                </div>
-                                <div class="bg-gray-50 p-3 rounded">
-                                    <h4 class="font-semibold text-gray-800 mb-1">What if I run out of storage or my data becomes unmanageable?</h4>
-                                    <p class="text-sm text-gray-600 mb-2">
-                                        If you're running low on storage space or your ropers/events list has become too cluttered, you can use the "Clear All Data" option in the navigation menu.
-                                    </p>
-                                    <div class="bg-red-50 p-2 rounded border-2 border-red-400 mb-2">
-                                        <p class="text-xs font-bold text-red-900 mb-1">⚠️ CRITICAL WARNING:</p>
-                                        <ul class="text-xs text-red-800 space-y-1 ml-4 list-disc">
-                                            <li><strong>This action is PERMANENT and CANNOT be undone</strong></li>
-                                            <li>ALL ropers will be deleted</li>
-                                            <li>ALL events (active and completed) will be deleted</li>
-                                            <li>ALL recorded times and results will be deleted</li>
-                                            <li>Your entire database will be wiped clean</li>
-                                        </ul>
-                                    </div>
-                                    <p class="text-xs text-gray-600 mb-2">
-                                        <strong>Before clearing:</strong> Make sure you've saved any important information elsewhere (screenshots, written notes, etc.). There is no backup or recovery option.
-                                    </p>
-                                    <p class="text-xs text-gray-600">
-                                        <strong>When to use:</strong> Use this only when starting fresh, running out of device storage, or when your data has become completely unmanageable. Consider marking old events as "Completed" instead if you just want to organize your active events.
-                                    </p>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-
-                        <!-- Tips -->
-                        <div class="mb-6 border border-gray-300 rounded-lg overflow-hidden">
-                            <button onclick="toggleHelpSection('tips')" class="w-full text-left px-5 py-4 bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-between">
-                                <h3 class="text-2xl font-bold text-brand-petrol">Pro Tips</h3>
-                                <svg id="tips-icon" class="w-6 h-6 text-gray-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div id="tips-content" class="hidden p-5 border-t border-gray-300">
-                            <ul class="space-y-2 text-sm text-gray-700">
-                                <li><strong>•</strong> Use meaningful event names with dates (e.g., "Saturday June 15th Roping") to stay organized</li>
-                                <li><strong>•</strong> Set up all your ropers first, then create events - it's faster</li>
-                                <li><strong>•</strong> Click "Select All" when most ropers are participating, then uncheck the few who aren't</li>
-                                <li><strong>•</strong> Mark events as "Completed" when done to keep your active event list clean</li>
-                                <li><strong>•</strong> Skill levels are just for reference - they don't affect how teams are generated</li>
-                                <li><strong>•</strong> You can edit roper names or skill levels without affecting existing events</li>
-                                <li><strong>•</strong> Hover over the info icons throughout the app for quick help on any section</li>
-                                <li><strong>•</strong> The app works great on phones and tablets - perfect for arena use!</li>
-                            </ul>
-                            </div>
-                        </div>
-
-                        <!-- Need Help -->
-                        <div class="bg-gray-100 p-4 rounded-lg">
-                            <h3 class="font-bold text-lg mb-2">Still Have Questions?</h3>
-                            <p class="text-gray-700 text-sm">
-                                Look for the info icons throughout the app - hover over them for helpful tooltips explaining each section. The app is designed to be intuitive and guide you through each step of the process.
-                            </p>
-                        </div>
+                <!-- Narrower than the data pages for comfortable reading -->
+                <div class="max-w-3xl mx-auto space-y-4 sm:space-y-6">
+                    <div class="pt-2 sm:pt-4">
+                        <h2 class="font-heading text-3xl sm:text-4xl uppercase tracking-wide text-brand-petrol">Help &amp; Getting Started</h2>
+                        <p class="text-gray-600 mt-1">Everything you need to run your round robin with confidence.</p>
                     </div>
+
+                    <section class="rounded-lg bg-brand-pale px-5 py-4" aria-labelledby="help-new-heading">
+                        <h2 id="help-new-heading" class="font-bold text-brand-petrol">New to Round Robin Roping?</h2>
+                        <p class="text-brand-petrol/90 mt-1">Every header ropes with every heeler. We'll handle the draw, scoring and standings so you can focus on running your event.</p>
+                    </section>
+
+                    <section aria-labelledby="help-quick-heading">
+                        <h2 id="help-quick-heading" class="rr-card-title mb-3">Quick Start</h2>
+                        <ol class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <li><button type="button" class="rr-quick-card" aria-controls="help-guide-content" onclick="showHelpStep('ropers')">
+                        <span class="flex items-center gap-2">
+                            <span class="rr-quick-number" aria-hidden="true">1</span>
+                            <span class="text-brand-teal"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></span>
+                        </span>
+                        <span class="block font-bold text-brand-petrol mt-2">Add Your Ropers</span>
+                        <span class="block text-sm text-gray-600">Build your participant list.</span>
+                    </button></li>
+
+                    <li><button type="button" class="rr-quick-card" aria-controls="help-guide-content" onclick="showHelpStep('events')">
+                        <span class="flex items-center gap-2">
+                            <span class="rr-quick-number" aria-hidden="true">2</span>
+                            <span class="text-brand-teal"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></span>
+                        </span>
+                        <span class="block font-bold text-brand-petrol mt-2">Create an Event</span>
+                        <span class="block text-sm text-gray-600">Set up your roping and draw.</span>
+                    </button></li>
+
+                    <li><button type="button" class="rr-quick-card" aria-controls="help-guide-content" onclick="showHelpStep('record')">
+                        <span class="flex items-center gap-2">
+                            <span class="rr-quick-number" aria-hidden="true">3</span>
+                            <span class="text-brand-teal"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>
+                        </span>
+                        <span class="block font-bold text-brand-petrol mt-2">Record Runs</span>
+                        <span class="block text-sm text-gray-600">Enter times or scores.</span>
+                    </button></li>
+
+                    <li><button type="button" class="rr-quick-card" aria-controls="help-guide-content" onclick="showHelpStep('results')">
+                        <span class="flex items-center gap-2">
+                            <span class="rr-quick-number" aria-hidden="true">4</span>
+                            <span class="text-brand-teal"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg></span>
+                        </span>
+                        <span class="block font-bold text-brand-petrol mt-2">View Results</span>
+                        <span class="block text-sm text-gray-600">Review standings and finalize.</span>
+                    </button></li>
+                        </ol>
+                    </section>
+
+            <section class="rr-card !p-0 rr-help-section" aria-labelledby="help-guide-button">
+                <h2>
+                    <button type="button" id="help-guide-button" class="rr-help-toggle" aria-expanded="false" aria-controls="help-guide-content"
+                            onclick="toggleHelpSection('guide')">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg></span>
+                        <span class="flex-1 min-w-0 text-left">
+                            <span class="block text-lg font-bold text-brand-petrol">Step-by-Step Guide</span>
+                            <span class="block text-sm font-normal text-gray-600">Walk through an entire event, from start to finish.</span>
+                        </span>
+                        <svg class="rr-help-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </h2>
+                <div id="help-guide-content" class="px-4 sm:px-6 pb-6 pt-2 border-t border-brand-border" role="region" aria-labelledby="help-guide-button" hidden>
+            <ol class="rr-steps">
+                <li class="rr-step">
+                    <span class="rr-step-number" aria-hidden="true">1</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="help-step-ropers" class="rr-step-title" tabindex="-1">Add your ropers</h3>
+                        <p class="text-gray-600 mb-3">Build the list of headers and heelers you can pick from for any event.</p>
+                        
+    <ol class="rr-help-list">
+        <li>Open <a href="#ropers" class="rr-help-link">Manage Ropers</a>.</li>
+        <li>Under <strong>Add New Roper</strong>, enter the roper's name and choose <strong>Header</strong> or <strong>Heeler</strong>.</li>
+        <li>Set a <strong>Skill Level</strong> from 1 to 10 if you like. It's for your own reference and doesn't affect the draw.</li>
+        <li>Click <strong>Add Roper</strong> (or press Enter). Repeat for everyone.</li>
+    </ol>
+    <div class="rr-callout rr-callout-info"><svg class="w-5 h-5 shrink-0 text-brand-teal mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><div><strong>Tip:</strong> Two ropers can't share a name in the same position, but a header and a heeler can. Walk-ups can also be added while you create the event.</div></div>
+                    </div>
+                </li>
+
+                <li class="rr-step">
+                    <span class="rr-step-number" aria-hidden="true">2</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="help-step-events" class="rr-step-title" tabindex="-1">Create an event</h3>
+                        <p class="text-gray-600 mb-3">Choose how the event is scored, pick who's roping and let the app build the draw.</p>
+                        
+    <ol class="rr-help-list">
+        <li>Open <a href="#events" class="rr-help-link">Manage Events</a>. The <strong>Create New Event</strong> tab opens first.</li>
+        <li><strong>Scoring Settings:</strong> choose <strong>Time</strong> or <strong>Points</strong>. For Points, also choose <strong>Together</strong> (one score per team) or <strong>Separate</strong> (the header and heeler each get their own score).</li>
+        <li><strong>Event Details:</strong> enter a name and date (the date starts as today), and <strong>Places to Pay</strong> if you want money positions highlighted in the results (it starts at 3; clear it if you don't need it).</li>
+        <li><strong>Penalties</strong> (Time events only): One Leg and Barrier (+5 seconds each) are set up for you. Change the names or seconds, or use <strong>Add Penalty</strong>.</li>
+        <li><strong>Select Participating Ropers:</strong> tap a roper's row to select them. Use <strong>Select All</strong>, the search boxes, and <strong>Add Header</strong> / <strong>Add Heeler</strong> for anyone new (they're selected automatically). You need at least one header and one heeler.</li>
+        <li>Click <strong>Generate Event</strong>. Every header is paired with every heeler (3 headers and 4 heelers make 12 teams) and the draw appears under <strong>Generated Teams</strong>. Click <strong>Begin Event</strong> to start recording.</li>
+    </ol>
+    <div class="rr-callout rr-callout-caution"><svg class="w-5 h-5 shrink-0 text-brand-copper mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><div><strong>Heads up:</strong> Choose your scoring settings before you start recording. Once a result has been recorded, Time or Points and Together or Separate can't be changed. Changing participating ropers or penalties later regenerates the teams and erases any recorded runs (you'll be asked to confirm first). Name, date and Places to Pay can be changed at any time.</div></div>
+    <div class="rr-callout rr-callout-info"><svg class="w-5 h-5 shrink-0 text-brand-teal mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><div><strong>Tip:</strong> Runs can't be recorded until the event's date arrives.</div></div>
+                    </div>
+                </li>
+
+                <li class="rr-step">
+                    <span class="rr-step-number" aria-hidden="true">3</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="help-step-record" class="rr-step-title" tabindex="-1">Record runs</h3>
+                        <p class="text-gray-600 mb-3">Enter each team's result as they rope, in draw order or out of order when you need to.</p>
+                        
+    <ol class="rr-help-list">
+        <li>Open <a href="#record" class="rr-help-link">Record Runs</a> and choose your event. Only active events are listed, and the scoring type is shown next to the event.</li>
+        <li>The run marked <strong>Up next</strong> is open and ready. Other runs stay collapsed; tap one (or its <strong>Enter time</strong> / <strong>Enter score</strong> button) to open it.</li>
+        <li><strong>Time:</strong> enter the raw time in seconds and tap any penalties. The final time, including penalties, appears before you save. <strong>Points (Together):</strong> enter one points value. <strong>Points (Separate):</strong> enter Header Points and Heeler Points.</li>
+        <li>Click <strong>Record</strong>, or <strong>No Time</strong> / <strong>No Score</strong> when there's no result. Either way the next run opens automatically.</li>
+        <li>To fix a result, click <strong>Edit</strong> (Cancel leaves it as it was). If a team needs to go again, click <strong>Rerun</strong>; the run keeps its place in the draw and is marked <strong>Rerun</strong> until it's recorded again.</li>
+    </ol>
+    <div class="rr-callout rr-callout-info"><svg class="w-5 h-5 shrink-0 text-brand-teal mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><div><strong>Tip:</strong> On a computer, press <strong>Enter</strong> to record a run. In Points (Separate), Enter in Header Points jumps to Heeler Points.</div></div>
+    <div class="rr-callout rr-callout-info"><svg class="w-5 h-5 shrink-0 text-brand-teal mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><div><strong>Tip:</strong> Values you've typed but not recorded are marked <strong>Unsaved</strong>. They're kept if you check View Results and come back, but they don't count until you record them. The app warns you before you close or reload it with unsaved entries.</div></div>
+                    </div>
+                </li>
+
+                <li class="rr-step">
+                    <span class="rr-step-number" aria-hidden="true">4</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="help-step-results" class="rr-step-title" tabindex="-1">Review results</h3>
+                        <p class="text-gray-600 mb-3">Check standings any time during the roping, then confirm everything when you're done.</p>
+                        
+    <ol class="rr-help-list">
+        <li>Open <a href="#results" class="rr-help-link">View Results</a> (or click <strong>View Results</strong> in the Record Runs progress bar) and choose the event.</li>
+        <li>The status tells you where things stand: <strong>Preliminary Results</strong> while runs are still outstanding, <strong>Ready to Finalize</strong> when every run is recorded, and <strong>Final Results</strong> once the event is completed. No Time and No Score count as recorded runs; pending runs and reruns don't.</li>
+        <li><strong>Header Rankings</strong> and <strong>Heeler Rankings</strong> show each roper's runs, catches (or scored runs), NT/NS, total, average and best. Time events are ranked by most catches, then by fastest average time among ropers with the same number of catches. Ropers with the same catches and average share a place. Best time is shown for information only and does not break ties.</li>
+        <li>If you set Places to Pay, money positions are highlighted with a ribbon. While results are preliminary they reflect current standings and can change.</li>
+        <li>Click a roper's name to open their <strong>Individual Run Details</strong>: every run, who they roped with and the result.</li>
+        <li>Click <strong>Export CSV</strong> to download a spreadsheet of the event, both rankings and every run.</li>
+    </ol>
+    <div class="rr-callout rr-callout-info"><svg class="w-5 h-5 shrink-0 text-brand-teal mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><div><strong>Tip:</strong> Points events currently rank by number of scored runs, then by average points. Points ranking rules may be refined in a future update.</div></div>
+                    </div>
+                </li>
+
+                <li class="rr-step">
+                    <span class="rr-step-number" aria-hidden="true">5</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="help-step-complete" class="rr-step-title" tabindex="-1">Complete the event</h3>
+                        <p class="text-gray-600 mb-3">Finalize the results so the event is marked as done.</p>
+                        
+    <ol class="rr-help-list">
+        <li>On <a href="#results" class="rr-help-link">View Results</a>, click <strong>Mark as Completed</strong> and confirm with <strong>Complete Event</strong>.</li>
+        <li><strong>Ending early</strong> (weather, cattle, injuries): you can complete an event before every run is recorded. You'll see how many runs are still outstanding and confirm with <strong>Complete Event Early</strong>. Outstanding runs stay unrecorded; they are not turned into No Time or No Score.</li>
+        <li>Completed events keep all their data but can't be scored. To make changes or record the remaining runs, click <strong>Reactivate Event</strong>.</li>
+    </ol>
+    <div class="rr-callout rr-callout-info"><svg class="w-5 h-5 shrink-0 text-brand-teal mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><div><strong>Tip:</strong> You can also complete or reactivate an event from Manage Events → Manage Existing Events. The same rules apply on both pages.</div></div>
+                    </div>
+                </li>
+            </ol>
+                </div>
+            </section>
+
+            <section class="rr-card !p-0 rr-help-section" aria-labelledby="help-pages-button">
+                <h2>
+                    <button type="button" id="help-pages-button" class="rr-help-toggle" aria-expanded="false" aria-controls="help-pages-content"
+                            onclick="toggleHelpSection('pages')">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></span>
+                        <span class="flex-1 min-w-0 text-left">
+                            <span class="block text-lg font-bold text-brand-petrol">Page Reference Guide</span>
+                            <span class="block text-sm font-normal text-gray-600">Learn what each page does and how to use it.</span>
+                        </span>
+                        <svg class="rr-help-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </h2>
+                <div id="help-pages-content" class="px-4 sm:px-6 pb-6 pt-2 border-t border-brand-border" role="region" aria-labelledby="help-pages-button" hidden>
+            <div class="space-y-3">
+                <section class="rr-ref" aria-labelledby="help-ref-home">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></span>
+                        <h3 id="help-ref-home" class="text-base font-bold text-brand-petrol flex-1">Home</h3>
+                        <a href="#home" class="rr-help-link text-sm whitespace-nowrap">Open Home<span aria-hidden="true"> →</span></a>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Your starting point.</p>
+                    <dl class="rr-ref-list">
+                        <div><dt>Dashboard</dt><dd>Totals for ropers, events and runs, with shortcuts to add ropers, manage events and view results.</dd></div><div><dt>Recent Events</dt><dd>Your five most recent events; click one to open its results.</dd></div>
+                    </dl>
+                </section>
+
+                <section class="rr-ref" aria-labelledby="help-ref-ropers">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></span>
+                        <h3 id="help-ref-ropers" class="text-base font-bold text-brand-petrol flex-1">Manage Ropers</h3>
+                        <a href="#ropers" class="rr-help-link text-sm whitespace-nowrap">Open Manage Ropers<span aria-hidden="true"> →</span></a>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">The people you can add to events.</p>
+                    <dl class="rr-ref-list">
+                        <div><dt>Add New Roper</dt><dd>Name, position (Header or Heeler) and an optional skill level.</dd></div><div><dt>All Ropers</dt><dd>Search by name, with a count of your ropers.</dd></div><div><dt>Edit</dt><dd>Change a roper's details. A new name also shows in past events.</dd></div><div><dt>Delete</dt><dd>Removes the roper from your lists. Past events keep their results and show the roper as "(Deleted)".</dd></div>
+                    </dl>
+                </section>
+
+                <section class="rr-ref" aria-labelledby="help-ref-events">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></span>
+                        <h3 id="help-ref-events" class="text-base font-bold text-brand-petrol flex-1">Manage Events</h3>
+                        <a href="#events" class="rr-help-link text-sm whitespace-nowrap">Open Manage Events<span aria-hidden="true"> →</span></a>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Set up new events and change existing ones.</p>
+                    <dl class="rr-ref-list">
+                        <div><dt>Create New Event</dt><dd>Scoring settings, event details, penalties (Time only) and participating ropers, then Generate Event.</dd></div><div><dt>Generated Teams</dt><dd>The draw in run order, with Begin Event to start recording.</dd></div><div><dt>Manage Existing Events</dt><dd>Choose an event to edit it, see its participants (with Copy List), begin recording, or complete or reactivate it. Scoring settings are locked once results have been recorded.</dd></div>
+                    </dl>
+                </section>
+
+                <section class="rr-ref" aria-labelledby="help-ref-record">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>
+                        <h3 id="help-ref-record" class="text-base font-bold text-brand-petrol flex-1">Record Runs</h3>
+                        <a href="#record" class="rr-help-link text-sm whitespace-nowrap">Open Record Runs<span aria-hidden="true"> →</span></a>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Enter results during the roping.</p>
+                    <dl class="rr-ref-list">
+                        <div><dt>Progress bar</dt><dd>Runs recorded, percentage, reruns pending, unsaved entries, and View Results.</dd></div><div><dt>Run cards</dt><dd>Every run in draw order, labelled Up next, Unsaved, Rerun or Editing. Only the run you're working on is open.</dd></div><div><dt>Actions</dt><dd>Record, No Time / No Score, Edit and Rerun.</dd></div>
+                    </dl>
+                </section>
+
+                <section class="rr-ref" aria-labelledby="help-ref-results">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg></span>
+                        <h3 id="help-ref-results" class="text-base font-bold text-brand-petrol flex-1">View Results</h3>
+                        <a href="#results" class="rr-help-link text-sm whitespace-nowrap">Open View Results<span aria-hidden="true"> →</span></a>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Standings for active and completed events.</p>
+                    <dl class="rr-ref-list">
+                        <div><dt>Status</dt><dd>Preliminary, Ready to Finalize or Final, with runs recorded and reruns waiting.</dd></div><div><dt>Rankings</dt><dd>Header and Heeler tables with shared places for ties and highlighted money positions.</dd></div><div><dt>Individual Run Details</dt><dd>Each roper's runs, partners and results.</dd></div><div><dt>Actions</dt><dd>Record Runs, Mark as Completed, Reactivate Event and Export CSV.</dd></div>
+                    </dl>
+                </section>
+            </div>
+                </div>
+            </section>
+
+            <section class="rr-card !p-0 rr-help-section" aria-labelledby="help-faq-button">
+                <h2>
+                    <button type="button" id="help-faq-button" class="rr-help-toggle" aria-expanded="false" aria-controls="help-faq-content"
+                            onclick="toggleHelpSection('faq')">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg></span>
+                        <span class="flex-1 min-w-0 text-left">
+                            <span class="block text-lg font-bold text-brand-petrol">Frequently Asked Questions</span>
+                            <span class="block text-sm font-normal text-gray-600">Find answers to common questions.</span>
+                        </span>
+                        <svg class="rr-help-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </h2>
+                <div id="help-faq-content" class="px-4 sm:px-6 pb-6 pt-2 border-t border-brand-border" role="region" aria-labelledby="help-faq-button" hidden>
+            <div class="space-y-4 sm:space-y-5">
+                <section class="rr-faq-group" aria-labelledby="help-faq-scoring">
+                    <h3 id="help-faq-scoring" class="rr-faq-group-title">
+                        <span class="rr-faq-group-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg></span>
+                        Scoring and results
+                    </h3>
+                    <div class="rr-faq-list">
+                        <details class="rr-faq"><summary><span class="flex-1">What's the difference between Time and Points?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p><strong>Time:</strong> enter each run's time in seconds; penalties add seconds. <strong>Points:</strong> enter a points value for each run; penalties aren't used. Points events are scored <strong>Together</strong> (one score per team) or <strong>Separate</strong> (the header and heeler each get their own score).</p></div></details><details class="rr-faq"><summary><span class="flex-1">How are ropers ranked?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Time events are ranked by most catches, then by fastest average time among ropers with the same number of catches. Ropers with the same catches and average share a place. Best time is shown for information only and does not break ties.</p><p>Points events currently rank by number of scored runs, then by average points. Points ranking rules may be refined in a future update.</p></div></details><details class="rr-faq"><summary><span class="flex-1">What do "NT" and "NS" mean?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p><strong>NT</strong> (No Time) means the team didn't catch. <strong>NS</strong> (No Score) is the Points version. Both count as recorded runs and appear in the NT/NS column, but they aren't added to a roper's total or average.</p></div></details><details class="rr-faq"><summary><span class="flex-1">How do penalties work?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Penalties are set up for each Time event (One Leg and Barrier start at +5 seconds). When recording a run, tap any penalties that apply; their seconds are added to the raw time and the final time is shown before you save.</p></div></details><details class="rr-faq"><summary><span class="flex-1">What happens if ropers tie for a paying place?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Ropers with equal results share a place, and every roper whose shared place falls within the paying places is highlighted, so a tie can highlight more ropers than there are places. How a tie is paid is up to the event coordinator; the app doesn't calculate payouts.</p></div></details>
+                    </div>
+                </section>
+
+                <section class="rr-faq-group" aria-labelledby="help-faq-events">
+                    <h3 id="help-faq-events" class="rr-faq-group-title">
+                        <span class="rr-faq-group-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></span>
+                        Events
+                    </h3>
+                    <div class="rr-faq-list">
+                        <details class="rr-faq"><summary><span class="flex-1">Can I change an event after creating it?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Yes. In <a href="#events" class="rr-help-link">Manage Events</a>, open <strong>Manage Existing Events</strong> and choose the event. You can change the name, date and Places to Pay at any time without affecting recorded runs.</p><div class="rr-callout rr-callout-caution"><svg class="w-5 h-5 shrink-0 text-brand-copper mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><div><strong>Heads up:</strong> Changing participating ropers or penalties regenerates the teams and erases recorded runs. You'll see how many recorded runs would be lost and can choose Keep Editing. Scoring settings (Time or Points, Together or Separate) can't be changed after results have been recorded.</div></div></div></details><details class="rr-faq"><summary><span class="flex-1">Can I add a roper while creating an event?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Yes. Click <strong>Add Header</strong> or <strong>Add Heeler</strong> under the roper lists. The new roper is saved to your roper list and selected for the event.</p></div></details><details class="rr-faq"><summary><span class="flex-1">Why isn't my event listed on Record Runs?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Record Runs lists active events only. If the event is completed, reactivate it from View Results or Manage Events. If it's listed but says <strong>Event Not Started</strong>, its date is in the future; runs can be recorded once that date arrives.</p></div></details><details class="rr-faq"><summary><span class="flex-1">Can I end an event early?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Yes. Click <strong>Mark as Completed</strong> before every run is recorded and confirm with <strong>Complete Event Early</strong>. Results use only the recorded runs, and the event shows as <strong>Completed early</strong>. Reactivate it any time to record the rest.</p></div></details><details class="rr-faq"><summary><span class="flex-1">I completed an event by mistake. How do I reopen it?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Open the event in View Results (or Manage Events → Manage Existing Events) and click <strong>Reactivate Event</strong>. All of its runs and results are still there.</p></div></details>
+                    </div>
+                </section>
+
+                <section class="rr-faq-group" aria-labelledby="help-faq-ropers">
+                    <h3 id="help-faq-ropers" class="rr-faq-group-title">
+                        <span class="rr-faq-group-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></span>
+                        Ropers
+                    </h3>
+                    <div class="rr-faq-list">
+                        <details class="rr-faq"><summary><span class="flex-1">Can two ropers have the same name?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Not in the same position: you can't have two headers named John, for example. A header and a heeler can share a name.</p></div></details><details class="rr-faq"><summary><span class="flex-1">What happens when I edit or delete a roper?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p><strong>Editing</strong> updates the roper everywhere, including past events, so a new name shows up in old results too. <strong>Deleting</strong> removes the roper from your lists; past events keep their results and show them as "(Deleted)". If the roper is in any events, you'll be told before deleting.</p></div></details>
+                    </div>
+                </section>
+
+                <section class="rr-faq-group" aria-labelledby="help-faq-data">
+                    <h3 id="help-faq-data" class="rr-faq-group-title">
+                        <span class="rr-faq-group-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg></span>
+                        Your data
+                    </h3>
+                    <div class="rr-faq-list">
+                        <details class="rr-faq"><summary><span class="flex-1">Does the app work without internet?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Yes. Once the app has been opened with a connection, it works without signal, which is ideal at the arena. Everything you enter is saved on your device as you go.</p></div></details><details class="rr-faq"><summary><span class="flex-1">Where is my information saved?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>On this device, in this browser. It isn't shared between devices or browsers, so use the same device to score an event. Clearing your browser's data (or using a private window) can remove it, so export important results to CSV.</p></div></details><details class="rr-faq"><summary><span class="flex-1">Can I export my results?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Yes. In View Results, choose the event and click <strong>Export CSV</strong>. The spreadsheet includes the event details, both rankings (with the same places as the screen) and every run in draw order. It works for active and completed events and opens in Excel, Google Sheets or Numbers.</p></div></details><details class="rr-faq"><summary><span class="flex-1">How do I clear all data?</span><svg class="rr-faq-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></summary><div class="rr-faq-answer"><p>Use <strong>Clear All Data</strong> at the bottom of the menu. You'll need to type DELETE to confirm.</p><div class="rr-callout rr-callout-danger" role="note"><svg class="w-5 h-5 shrink-0 text-red-700 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><div><strong>This permanently deletes every roper, every event (active and completed) and every recorded result on this device. It can't be undone and there's no backup.</strong> Export any results you want to keep first. To tidy up, completing old events is usually enough.</div></div></div></details>
+                    </div>
+                </section>
+            </div>
+                </div>
+            </section>
+
+            <section class="rr-card !p-0 rr-help-section" aria-labelledby="help-tips-button">
+                <h2>
+                    <button type="button" id="help-tips-button" class="rr-help-toggle" aria-expanded="false" aria-controls="help-tips-content"
+                            onclick="toggleHelpSection('tips')">
+                        <span class="rr-help-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                        <span class="flex-1 min-w-0 text-left">
+                            <span class="block text-lg font-bold text-brand-petrol">Tips for Event Day</span>
+                            <span class="block text-sm font-normal text-gray-600">Make your next roping run even smoother.</span>
+                        </span>
+                        <svg class="rr-help-chevron w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </h2>
+                <div id="help-tips-content" class="px-4 sm:px-6 pb-6 pt-2 border-t border-brand-border" role="region" aria-labelledby="help-tips-button" hidden>
+            <ul class="space-y-3">
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Set up ropers ahead of time</p><p class="text-sm text-gray-600">Add your regulars in <a href="#ropers" class="rr-help-link">Manage Ropers</a> before event day. Creating the event then takes a few taps, and walk-ups can still be added on the spot.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Give events a clear name</p><p class="text-sm text-gray-600">The date is shown next to every event automatically, so name it for what sets it apart, such as the arena or series.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Select ropers quickly</p><p class="text-sm text-gray-600">If most of your list is roping, use Select All, then tap the few who aren't to clear them. Use the search box in long lists.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Get ready for no signal</p><p class="text-sm text-gray-600">Open the app with internet before you head out, then check it still opens in airplane mode. Score the whole event on that same device; results aren't shared between devices.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Record as you go</p><p class="text-sm text-gray-600">Press Enter (or tap Record) and the next run opens for you. Use No Time or No Score right away rather than leaving runs blank.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Check standings anytime</p><p class="text-sm text-gray-600">View Results in the progress bar takes you to the standings, and you come back to the same place with anything you'd typed still there.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Keep a record</p><p class="text-sm text-gray-600">Export CSV when the event wraps up. Your results live on this device, so the spreadsheet is your copy for records or sharing.</p></div>
+                </li>
+
+                <li class="rr-tip">
+                    <span class="rr-tip-check" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg></span>
+                    <div><p class="font-semibold text-brand-petrol">Finish the event</p><p class="text-sm text-gray-600">Mark the event as completed when you're done. It drops off the Record Runs list and its results show as final.</p></div>
+                </li>
+            </ul>
+                </div>
+            </section>
+
+                    <section class="rounded-lg border border-brand-border px-5 py-4" aria-labelledby="help-more-heading">
+                        <h2 id="help-more-heading" class="font-bold text-brand-petrol">Still need help?</h2>
+                        <p class="text-gray-600 mt-1">Look for the
+                            <svg class="inline-block align-[-2px] w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                            information icons throughout the app for quick, contextual guidance. Tap them on a phone or tablet, hover over them with a mouse, or press Tab to reach them with a keyboard. Press Escape to close one.</p>
+                    </section>
                 </div>
             </div>
 
@@ -1847,14 +1877,14 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/app/js/db.js?v=20261202-20"></script>
-    <script src="/app/js/router.js?v=20261202-20"></script>
-    <script src="/app/js/app.js?v=20261202-20"></script>
-    <script src="/app/js/pages/home.js?v=20261202-20"></script>
-    <script src="/app/js/pages/ropers.js?v=20261202-20"></script>
-    <script src="/app/js/pages/events.js?v=20261202-20"></script>
-    <script src="/app/js/pages/record.js?v=20261202-20"></script>
-    <script src="/app/js/pages/results.js?v=20261202-20"></script>
+    <script src="/app/js/db.js?v=20261202-24"></script>
+    <script src="/app/js/router.js?v=20261202-24"></script>
+    <script src="/app/js/app.js?v=20261202-24"></script>
+    <script src="/app/js/pages/home.js?v=20261202-24"></script>
+    <script src="/app/js/pages/ropers.js?v=20261202-24"></script>
+    <script src="/app/js/pages/events.js?v=20261202-24"></script>
+    <script src="/app/js/pages/record.js?v=20261202-24"></script>
+    <script src="/app/js/pages/results.js?v=20261202-24"></script>
 
     <!-- Sidebar Navigation Toggle -->
     <script>
@@ -1898,9 +1928,9 @@
         }
     </script>
 
-    <!-- Dynamic Tooltip Positioning -->
+    <!-- Information icons (.tooltip): hover, tap or keyboard focus shows the text; Escape hides it -->
     <script>
-        // Create a single tooltip container that will be reused
+        // One floating tooltip is reused for every icon
         let tooltipContainer = null;
         let currentTooltipIcon = null;
 
@@ -1908,16 +1938,43 @@
             if (!tooltipContainer) {
                 tooltipContainer = document.createElement('div');
                 tooltipContainer.className = 'tooltip-container';
+                tooltipContainer.id = 'rr-tooltip';
+                tooltipContainer.setAttribute('role', 'tooltip');
                 document.body.appendChild(tooltipContainer);
             }
             return tooltipContainer;
+        }
+
+        /**
+         * Make every information icon reachable by keyboard. The icon's accessible name says what it's
+         * about (taken from its heading or label), and its text is linked as the description, so screen
+         * readers announce it on focus even before the floating tooltip appears.
+         */
+        function setUpTooltipIcons() {
+            document.querySelectorAll('.tooltip').forEach((icon, i) => {
+                if (icon.dataset.tooltipReady) return;
+                icon.dataset.tooltipReady = 'true';
+                const textSpan = icon.querySelector('.tooltip-text');
+                if (!textSpan) return;
+                if (!textSpan.id) textSpan.id = `rr-tooltip-text-${i}`;
+                icon.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+                // Topic: the heading or label text next to the icon (without the tooltip's own text)
+                const host = icon.closest('h2, h3, h4') || icon.parentElement;
+                const clone = host.cloneNode(true);
+                clone.querySelectorAll('.tooltip').forEach(t => t.remove());
+                const topic = clone.textContent.replace(/\s+/g, ' ').trim();
+                icon.setAttribute('tabindex', '0');
+                icon.setAttribute('role', 'button');
+                icon.setAttribute('aria-label', topic ? `More information: ${topic}` : 'More information');
+                icon.setAttribute('aria-describedby', textSpan.id);
+                icon.setAttribute('aria-expanded', 'false');
+            });
         }
 
         function positionTooltip(iconElement, text) {
             const container = createTooltipContainer();
             const rect = iconElement.getBoundingClientRect();
 
-            // Set the text
             container.textContent = text;
 
             // Responsive tooltip width based on screen size
@@ -1930,111 +1987,154 @@
                 tooltipWidth = 280;
             }
 
-            // Position to the right of the icon with 10px gap
+            // Right of the icon with a 10px gap, or to its left when there isn't room
             let left = rect.right + 10;
-
-            // Check if tooltip would go off right edge of screen
             if (left + tooltipWidth > window.innerWidth - 10) {
-                // If not enough space on right, position to the left of icon
                 left = rect.left - tooltipWidth - 10;
-
-                // Update arrow to point right instead of left
                 container.style.setProperty('--arrow-direction', 'left');
             } else {
-                // Reset arrow to point left (default)
                 container.style.setProperty('--arrow-direction', 'right');
             }
-
-            // Keep tooltip fully on screen horizontally
             if (left < 10) {
                 left = 10;
             }
 
-            // Vertically center the tooltip with the icon
-            let top = rect.top + (rect.height / 2);
+            // Vertically centred on the icon
+            const top = rect.top + (rect.height / 2);
 
             container.style.left = left + 'px';
             container.style.top = top + 'px';
             container.style.transform = 'translateY(-50%)';
             container.style.bottom = 'auto';
 
-            // Show tooltip
             requestAnimationFrame(() => {
                 container.classList.add('visible');
             });
+        }
+
+        function showTooltip(icon) {
+            const textSpan = icon.querySelector('.tooltip-text');
+            if (!textSpan) return;
+            if (currentTooltipIcon && currentTooltipIcon !== icon) {
+                currentTooltipIcon.setAttribute('aria-expanded', 'false');
+            }
+            currentTooltipIcon = icon;
+            icon.setAttribute('aria-expanded', 'true');
+            positionTooltip(icon, textSpan.textContent);
         }
 
         function hideTooltip() {
             if (tooltipContainer) {
                 tooltipContainer.classList.remove('visible');
             }
+            if (currentTooltipIcon) {
+                currentTooltipIcon.setAttribute('aria-expanded', 'false');
+            }
             currentTooltipIcon = null;
         }
 
-        // Set up event delegation for all tooltips
+        // Mouse hover (and the tap emulation of it on phones and tablets)
         document.addEventListener('mouseover', (e) => {
-            // Check if hovering over tooltip icon or its parent
             const tooltipIcon = e.target.closest('.tooltip');
             if (tooltipIcon && tooltipIcon !== currentTooltipIcon) {
-                currentTooltipIcon = tooltipIcon;
-
-                // Find the tooltip-text span inside
-                const tooltipTextSpan = tooltipIcon.querySelector('.tooltip-text');
-                if (tooltipTextSpan) {
-                    const text = tooltipTextSpan.textContent;
-                    positionTooltip(tooltipIcon, text);
-                }
-            } else if (!tooltipIcon && currentTooltipIcon && !e.target.closest('.tooltip-container')) {
-                // Mouse left tooltip area
+                showTooltip(tooltipIcon);
+            } else if (!tooltipIcon && currentTooltipIcon && !e.target.closest('.tooltip-container')
+                       && document.activeElement !== currentTooltipIcon) {
                 hideTooltip();
             }
         });
 
-        // Also hide on scroll
-        document.addEventListener('scroll', hideTooltip, true);
+        // A mouse press or tap doesn't focus the icon, so hover and tap work exactly as before
+        // (the tooltip goes away when the pointer moves off or you tap elsewhere)
+        document.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.tooltip')) e.preventDefault();
+        });
+
+        // Keyboard: focusing an icon shows its text; leaving it hides it
+        document.addEventListener('focusin', (e) => {
+            const tooltipIcon = e.target.closest?.('.tooltip');
+            if (tooltipIcon) {
+                showTooltip(tooltipIcon);
+            } else if (currentTooltipIcon) {
+                hideTooltip();
+            }
+        });
+        document.addEventListener('focusout', (e) => {
+            if (e.target === currentTooltipIcon && !e.relatedTarget?.closest?.('.tooltip')) {
+                hideTooltip();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            // Escape hides an open tooltip first (without closing a dialog it sits in)
+            if (e.key === 'Escape' && currentTooltipIcon) {
+                e.stopPropagation();
+                e.preventDefault();
+                hideTooltip();
+                return;
+            }
+            // Enter or Space on a focused icon shows its text again after Escape
+            const tooltipIcon = e.target.closest?.('.tooltip');
+            if (tooltipIcon && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                if (currentTooltipIcon === tooltipIcon) hideTooltip();
+                else showTooltip(tooltipIcon);
+            }
+        }, true);
+
+        // Scrolling: keep the tooltip with a focused icon (focusing can scroll the page); otherwise hide it
+        document.addEventListener('scroll', () => {
+            if (!currentTooltipIcon) return;
+            if (document.activeElement === currentTooltipIcon) showTooltip(currentTooltipIcon);
+            else hideTooltip();
+        }, true);
         window.addEventListener('resize', hideTooltip);
+
+        setUpTooltipIcons();
     </script>
 
-    <!-- Help Page Toggle Sections -->
+    <!-- Help Page Sections: one open at a time; the clicked heading stays where it was -->
     <script>
         function toggleHelpSection(sectionId) {
-            const allSections = ['workflow', 'pageguide', 'faqs', 'tips'];
-            const clickedButton = document.querySelector(`button[onclick="toggleHelpSection('${sectionId}')"]`);
-            const clickedContent = document.getElementById(sectionId + '-content');
-            const clickedIcon = document.getElementById(sectionId + '-icon');
+            const button = document.getElementById(`help-${sectionId}-button`);
+            const content = document.getElementById(`help-${sectionId}-content`);
+            if (!button || !content) return;
+            const topBefore = button.getBoundingClientRect().top;
+            const opening = button.getAttribute('aria-expanded') !== 'true';
 
-            // Store the button's position before toggling
-            const buttonRect = clickedButton.getBoundingClientRect();
-            const scrollYBefore = window.scrollY;
-            const buttonTopBefore = buttonRect.top + scrollYBefore;
-
-            const wasHidden = clickedContent.classList.contains('hidden');
-
-            // Close all sections first
-            allSections.forEach(section => {
-                const content = document.getElementById(section + '-content');
-                const icon = document.getElementById(section + '-icon');
-                if (content && icon) {
-                    content.classList.add('hidden');
-                    icon.style.transform = 'rotate(0deg)';
-                }
+            // Close every section, then open the clicked one if it was closed
+            document.querySelectorAll('#page-help .rr-help-toggle').forEach(other => {
+                other.setAttribute('aria-expanded', 'false');
+                document.getElementById(other.getAttribute('aria-controls')).hidden = true;
             });
-
-            // If the clicked section was hidden, open it
-            if (wasHidden) {
-                clickedContent.classList.remove('hidden');
-                clickedIcon.style.transform = 'rotate(180deg)';
-
-                // Restore scroll position to keep button in same place
-                requestAnimationFrame(() => {
-                    const buttonRect = clickedButton.getBoundingClientRect();
-                    const buttonTopAfter = buttonRect.top + window.scrollY;
-                    const scrollDiff = buttonTopAfter - buttonTopBefore;
-                    window.scrollTo(0, window.scrollY + scrollDiff);
-                });
+            if (opening) {
+                button.setAttribute('aria-expanded', 'true');
+                content.hidden = false;
             }
-            // If it was already open, it's now closed (accordion behavior)
+            // Closing a section above can shift this one; keep its heading in the same spot
+            window.scrollBy(0, button.getBoundingClientRect().top - topBefore);
         }
+        window.toggleHelpSection = toggleHelpSection;
+
+        /**
+         * Quick Start cards: open the Step-by-Step Guide (closing any other section), then scroll to
+         * that step and move focus to its heading. The user stays on Help.
+         * @param {string} step - ropers, events, record, results or complete
+         */
+        function showHelpStep(step) {
+            const heading = document.getElementById(`help-step-${step}`);
+            const guideButton = document.getElementById('help-guide-button');
+            if (!heading || !guideButton) return;
+            if (guideButton.getAttribute('aria-expanded') !== 'true') toggleHelpSection('guide');
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            heading.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            heading.focus({ preventScroll: true });
+            const item = heading.closest('.rr-step');
+            item.classList.remove('rr-step-highlight');
+            void item.offsetWidth; // restart the highlight if the same card is chosen again
+            item.classList.add('rr-step-highlight');
+        }
+        window.showHelpStep = showHelpStep;
     </script>
 </body>
 </html>

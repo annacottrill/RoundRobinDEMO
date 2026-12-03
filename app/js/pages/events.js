@@ -121,6 +121,38 @@ function updateModifyScoringTypeUI() {
 }
 
 /**
+ * Whether an event's scoring settings are locked: results (including No Time, No Score, zero points
+ * and runs waiting for a rerun) have been saved, or unsaved entries are waiting on Record Runs.
+ * @param {number} eventId
+ */
+async function isScoringLocked(eventId) {
+    if (await dbHelpers.hasRecordingStarted(eventId)) return true;
+    if (typeof window.hasUnsavedEntriesFor === 'function') {
+        const runs = await dbHelpers.getRunsByEvent(eventId);
+        return window.hasUnsavedEntriesFor(runs.map(r => r.id));
+    }
+    return false;
+}
+
+/**
+ * Disable the modify form's Scoring Type and Track Headers & Heelers settings (and show why)
+ * once recording has begun for the event.
+ * @param {number} eventId
+ */
+async function updateModifyScoringLock(eventId) {
+    const locked = await isScoringLocked(eventId);
+    ['modify-scoring-type-fieldset', 'modify-points-tracking-fieldset'].forEach(id => {
+        const fieldset = document.getElementById(id);
+        if (!fieldset) return;
+        fieldset.disabled = locked;
+        if (locked) fieldset.setAttribute('aria-describedby', 'modify-scoring-locked-note');
+        else fieldset.removeAttribute('aria-describedby');
+    });
+    document.getElementById('modify-scoring-locked-note')?.classList.toggle('hidden', !locked);
+    return locked;
+}
+
+/**
  * Load the events page
  */
 async function loadEventsPage() {
@@ -144,14 +176,13 @@ async function loadEventsPage() {
         if (headerSearch) headerSearch.value = '';
         if (heelerSearch) heelerSearch.value = '';
 
+        // Always start on Create New Event, with today's date. Done before the lists load (not after),
+        // so a tab chosen or a date typed while they're loading isn't switched back afterwards.
+        setEventsTab('create');
+        document.getElementById('event-date').value = app.getTodayDate();
+
         await loadRopersForSelection();
         await loadEventsForModification();
-
-        // Always start on Create New Event
-        setEventsTab('create');
-
-        // Set default date to today
-        document.getElementById('event-date').value = app.getTodayDate();
 
         // Initialize payout fields based on default placesToPay
         generatePayoutFields();
@@ -602,6 +633,7 @@ async function loadEventForModification(eventId) {
         if (trackingRadio) trackingRadio.checked = true;
 
         updateModifyScoringTypeUI();
+        await updateModifyScoringLock(eventId);
 
         // Populate money management fields
         document.getElementById('modify-event-entry-fee').value = event.entryFee || '';
@@ -804,6 +836,20 @@ async function updateEvent() {
             ? (document.querySelector('input[name="modify-event-points-tracking"]:checked')?.value || 'together')
             : null;
 
+        // Scoring settings can't change once recording has begun (checked before anything is saved
+        // or erased; dbHelpers.updateEvent enforces the same rule for saved runs)
+        const savedScoring = dbHelpers.normalizeScoring(event);
+        const scoringChanged = savedScoring.scoringType !== scoringType || savedScoring.pointsTracking !== pointsTracking;
+        if (scoringChanged && await isScoringLocked(currentModifyEventId)) {
+            app.showNotification('Scoring settings cannot be changed after results have been recorded.', 'error');
+            // Put the saved settings back and lock them; every other edit stays in the form
+            document.querySelector(`input[name="modify-event-scoring-type"][value="${savedScoring.scoringType}"]`).checked = true;
+            document.querySelector(`input[name="modify-event-points-tracking"][value="${savedScoring.pointsTracking || 'together'}"]`).checked = true;
+            updateModifyScoringTypeUI();
+            await updateModifyScoringLock(currentModifyEventId);
+            return;
+        }
+
         // Get selected ropers
         const selectedRopers = Array.from(document.querySelectorAll('input[name="modify-roper"]:checked'))
             .map(cb => parseInt(cb.value));
@@ -975,7 +1021,7 @@ async function updateEvent() {
         }
     } catch (error) {
         console.error('Error updating event:', error);
-        app.showNotification('Error updating event', 'error');
+        app.showNotification(error.code === 'SCORING_LOCKED' ? error.message : 'Error updating event', 'error');
     }
 }
 

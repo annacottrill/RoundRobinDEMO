@@ -237,25 +237,25 @@ test.describe('Fix: reliable navigation between pages', () => {
         // Home → recent event → View Results
         await page.evaluate(() => window.router.navigate('events'));
         await page.evaluate(() => window.router.navigate('home'));
-        await page.locator('#recent-events > div', { hasText: 'Slow Event' }).click({ timeout: 15000 }); // per-step limit so a stall names the step
+        await page.locator('#recent-events > div', { hasText: 'Slow Event' }).click();
         await expect(page.locator('#results-event-select')).toHaveValue(String(id));
         await expect(page.locator('#results-container')).toBeVisible();
 
         // View Results → Record Runs →
-        await page.locator('#results-container').getByRole('button', { name: /Record Runs/ }).first().click({ timeout: 15000 }); // per-step limit so a stall names the step
+        await page.locator('#results-container').getByRole('button', { name: /Record Runs/ }).first().click();
         await expect(page.locator('#record-event-select')).toHaveValue(String(id));
         await expect(runCards(page)).toHaveCount(1);
 
         // Record Runs → See Results
-        await page.locator('#see-results-btn').click({ timeout: 15000 }); // per-step limit so a stall names the step
+        await page.locator('#see-results-btn').click();
         await expect(page.locator('#results-event-select')).toHaveValue(String(id));
 
         // Manage Events → Begin Event
         await page.evaluate(() => window.router.navigate('events'));
-        await page.getByRole('tab', { name: 'Manage Existing Events' }).click({ timeout: 15000 }); // per-step limit so a stall names the step
+        await page.getByRole('tab', { name: 'Manage Existing Events' }).click();
         await expect(page.locator(`#modify-event-select option[value="${id}"]`)).toBeAttached();
         await page.locator('#modify-event-select').selectOption(String(id));
-        await page.locator('#begin-existing-event-btn').click({ timeout: 15000 }); // per-step limit so a stall names the step
+        await page.locator('#begin-existing-event-btn').click();
         await expect(page.locator('#record-event-select')).toHaveValue(String(id));
         await expect(runCards(page)).toHaveCount(1);
     });
