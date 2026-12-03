@@ -14,7 +14,7 @@ test.describe('Points events', () => {
         await navTo(page, 'record');
         await selectEvent(page, 'record-event-select', 'Points Night');
 
-        await expect(page.locator('#record-page-title')).toContainText('Record Points');
+        await expect(page.locator('#record-scoring-mode')).toContainText('Points · Together');
         await expect(runCards(page)).toHaveCount(2);
 
         const first = runCards(page).first();
@@ -23,7 +23,7 @@ test.describe('Points events', () => {
         await expect(runCards(page).first()).toContainText('Points: 10');
 
         await runCards(page).nth(1).getByRole('button', { name: 'No Score' }).click();
-        await confirmModal(page).confirm();
+        await expect(confirmModal(page).modal).toBeHidden(); // routine outcome, recorded straight away
         await expect(runCards(page).nth(1)).toContainText('NS (No Score)');
 
         await navTo(page, 'results');
@@ -52,15 +52,16 @@ test.describe('Points events', () => {
         });
         await navTo(page, 'record');
         await selectEvent(page, 'record-event-select', 'Split Points');
+        await expect(page.locator('#record-scoring-mode')).toContainText('Points · Separate');
 
         const card = runCards(page).first();
         await card.locator('input[id^="header-points-"]').fill('4');
         await card.getByRole('button', { name: 'Record' }).click();
         // Heeler points missing -> validation error, nothing recorded
-        await expect(page.locator('#record-teams-list')).toContainText('0 of 1 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('0 of 1 runs recorded');
 
         await card.locator('input[id^="heeler-points-"]').fill('6');
         await card.getByRole('button', { name: 'Record' }).click();
-        await expect(page.locator('#record-teams-list')).toContainText('1 of 1 runs completed');
+        await expect(page.locator('#record-progress')).toContainText('1 of 1 runs recorded');
     });
 });

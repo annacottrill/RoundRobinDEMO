@@ -79,9 +79,24 @@ function toast(page, text) {
     return page.locator('body > div.fixed.top-20', { hasText: text });
 }
 
-/** Run cards on the Record page, in run order (skips the sticky progress header). */
+/** Run cards on the Record page, in draw order. */
 function runCards(page) {
-    return page.locator('#record-teams-list > div.p-4:not(.sticky)');
+    return page.locator('#record-teams-list > li[data-run-id]');
+}
+
+/**
+ * Open a run's entry on Record Runs if it is collapsed (only the active run is open),
+ * the way a coordinator would by tapping "Enter time"/"Enter score".
+ */
+async function openRun(page, index) {
+    const card = runCards(page).nth(index);
+    if ((await card.getAttribute('data-expanded')) === 'false') {
+        // Tap the card itself (always visible; does nothing if it opened in the meantime,
+        // e.g. when auto-advance reaches it while a previous save finishes)
+        await card.click({ position: { x: 6, y: 6 } });
+    }
+    await expect(card).toHaveAttribute('data-expanded', 'true');
+    return card;
 }
 
 /**
@@ -95,4 +110,4 @@ async function selectEvent(page, selectId, eventName) {
     await page.locator(`#${selectId}`).selectOption(value);
 }
 
-module.exports = { openApp, navTo, seedRopers, seedEvent, confirmModal, toast, runCards, selectEvent };
+module.exports = { openApp, navTo, seedRopers, seedEvent, confirmModal, toast, runCards, selectEvent, openRun };

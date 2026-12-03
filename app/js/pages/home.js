@@ -98,10 +98,10 @@ async function loadRecentEvents() {
 
         recentEventsContainer.innerHTML = recentEvents.map(event => `
             <div class="p-3 rounded-lg border border-brand-border hover:border-brand-teal hover:bg-brand-white cursor-pointer transition-colors"
-                 onclick="router.navigate('results'); setTimeout(() => { document.getElementById('results-event-select').value = ${event.id}; document.getElementById('results-event-select').dispatchEvent(new Event('change')); }, 100);">
+                 onclick="app.navigateAndSelect('results', 'results-event-select', ${event.id})">
                 <div class="flex justify-between items-center">
                     <div>
-                        <h4 class="font-semibold text-brand-petrol">${event.name}</h4>
+                        <h4 class="font-semibold text-brand-petrol">${app.escapeHtml(event.name)}</h4>
                         <p class="text-sm text-gray-600">${app.formatDate(event.date)}</p>
                     </div>
                     <div class="text-right">

@@ -22,6 +22,26 @@ test.describe('Offline', () => {
         await page.waitForFunction(() => window.router && window.router.currentPage === 'ropers');
         await expect(page.locator('#page-ropers h2').first()).toBeVisible();
 
+        // Record a run with no connection
+        await page.goto('/app/#home');
+        await page.waitForFunction(() => window.router && window.router.currentPage === 'home');
+        const eventId = await page.evaluate(async () => {
+            const h = await window.dbHelpers.addRoper({ name: 'Offline Header', position: 'header', skillLevel: 5 });
+            const l = await window.dbHelpers.addRoper({ name: 'Offline Heeler', position: 'heeler', skillLevel: 5 });
+            return window.dbHelpers.createEvent({
+                name: 'No Signal', date: window.app.getTodayDate(), roperIds: [h, l],
+                pairings: window.app.generateRoundRobinPairings([{ id: h }], [{ id: l }]),
+            });
+        });
+        await page.goto('/app/#record');
+        await page.waitForFunction(() => window.router && window.router.currentPage === 'record');
+        await expect(page.locator(`#record-event-select option[value="${eventId}"]`)).toBeAttached();
+        await page.locator('#record-event-select').selectOption(String(eventId));
+        await page.locator('input[id^="raw-time-"]').fill('7.5');
+        await page.locator('input[id^="raw-time-"]').press('Enter');
+        await expect(page.locator('#record-progress')).toContainText('All 1 runs recorded');
+        expect(await page.evaluate(() => window.db.runs.toArray().then((r) => r[0].time))).toBe(7.5);
+
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     });

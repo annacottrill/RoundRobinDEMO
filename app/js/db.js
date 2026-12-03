@@ -350,10 +350,15 @@ const dbHelpers = {
     async getRunsWithRopers(eventId) {
         const runs = await db.runs.where('eventId').equals(eventId).toArray();
 
+        // Look up every roper once (large draws used to do two lookups per run)
+        const roperIds = [...new Set(runs.flatMap(run => [run.headerId, run.heelerId]))];
+        const ropers = await db.ropers.bulkGet(roperIds);
+        const roperById = new Map(roperIds.map((id, i) => [id, ropers[i]]));
+
         // Enhance each run with roper details
-        const enhancedRuns = await Promise.all(runs.map(async (run) => {
-            const header = await db.ropers.get(run.headerId);
-            const heeler = await db.ropers.get(run.heelerId);
+        const enhancedRuns = runs.map((run) => {
+            const header = roperById.get(run.headerId);
+            const heeler = roperById.get(run.heelerId);
 
             // Add (Deleted) indicator to names if roper is deleted
             const headerName = header ? (header.deleted ? `${header.name} (Deleted)` : header.name) : 'Unknown';
@@ -368,7 +373,7 @@ const dbHelpers = {
                 headerDeleted: header ? header.deleted : false,
                 heelerDeleted: heeler ? heeler.deleted : false
             };
-        }));
+        });
 
         return enhancedRuns;
     },
@@ -428,25 +433,25 @@ const dbHelpers = {
                     headerStats[run.headerId].totalRuns++;
                     heelerStats[run.heelerId].totalRuns++;
                 }
+                // Runs not recorded yet count as neither scored nor NS
                 if (headerHas) {
                     headerStats[run.headerId].catches++;
                     headerStats[run.headerId].totalPoints += headerPts;
                     headerStats[run.headerId].points.push(headerPts);
-                } else {
+                } else if (run.completed) {
                     headerStats[run.headerId].noTimes++;
                 }
                 if (heelerHas) {
                     heelerStats[run.heelerId].catches++;
                     heelerStats[run.heelerId].totalPoints += heelerPts;
                     heelerStats[run.heelerId].points.push(heelerPts);
-                } else {
+                } else if (run.completed) {
                     heelerStats[run.heelerId].noTimes++;
                 }
             } else {
                 // Time mode (original logic)
                 const isCatch = run.completed && run.time !== null && run.time < 999999;
                 const isExplicitNoTime = run.completed && (run.time === null || run.time >= 999999);
-                const isIncomplete = !run.completed;
 
                 if (run.completed) {
                     headerStats[run.headerId].totalRuns++;
@@ -459,7 +464,8 @@ const dbHelpers = {
                     heelerStats[run.heelerId].catches++;
                     heelerStats[run.heelerId].totalTime += run.time;
                     heelerStats[run.heelerId].times.push(run.time);
-                } else if (isExplicitNoTime || isIncomplete) {
+                } else if (isExplicitNoTime) {
+                    // Runs not recorded yet count as neither a catch nor NT
                     headerStats[run.headerId].noTimes++;
                     heelerStats[run.heelerId].noTimes++;
                 }

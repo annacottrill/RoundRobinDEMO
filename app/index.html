@@ -125,6 +125,57 @@
             .rr-modal-footer { @apply flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-6 py-4 border-t border-brand-border; }
             .rr-icon-btn { @apply inline-flex items-center justify-center w-11 h-11 -mr-2 -mt-1 rounded-lg text-gray-500 hover:text-brand-petrol hover:bg-brand-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal; }
             .rr-btn-danger { @apply bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-700; }
+            /* Routine secondary outcome (No Time / No Score): visible, not alarming */
+            .rr-btn-quiet { @apply border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 hover:border-gray-400; }
+
+            /* ===== Record Runs ===== */
+            .rr-run { @apply relative bg-white rounded-lg border border-brand-border p-3 sm:p-4 scroll-mt-28 transition-shadow; }
+            .rr-run:focus { @apply outline-none; }
+            .rr-run:focus-visible { @apply ring-2 ring-brand-teal; }
+            /* Status accents (each also has a text label; color is never the only signal) */
+            .rr-run[data-next="true"] { @apply border-l-4 border-l-brand-teal; }
+            .rr-run[data-status="rerun"] { @apply border-l-4 border-l-amber-500 bg-amber-50/60; }
+            .rr-run[data-status="editing"] { @apply ring-2 ring-brand-teal bg-brand-pale/40; }
+            .rr-run[data-status="recorded"], .rr-run[data-status="failed"] { @apply py-2.5 sm:py-3; }
+            .rr-run[data-unsaved="true"]:not([data-status="editing"]) { @apply border-dashed border-amber-500; }
+            .rr-run-saved { @apply ring-2 ring-green-600; }
+
+            .rr-run-number { @apply shrink-0 inline-flex items-center justify-center min-w-[2.5rem] h-10 px-2 rounded-lg bg-brand-white border border-brand-border text-base font-bold tabular-nums text-brand-petrol; }
+            .rr-run[data-next="true"] .rr-run-number { @apply bg-brand-teal border-brand-teal text-white; }
+            /* A rerun that is up next gets one combined amber label instead of two competing ones */
+            .rr-run .rr-rerun-next { display: none; }
+            .rr-run[data-status="rerun"][data-next="true"] .rr-rerun-next { display: inline; }
+            .rr-run[data-status="rerun"][data-next="true"] [data-flag="next"] { display: none; }
+            .rr-run[data-status="rerun"][data-next="true"] .rr-run-number { @apply bg-amber-700 border-amber-700 text-white; }
+            .rr-run-names { @apply text-base sm:text-lg font-semibold text-brand-petrol break-words; }
+            .rr-flag { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold; }
+            .rr-flag[hidden] { display: none; } /* the display rule above would otherwise override [hidden] */
+            .rr-flag-next { @apply bg-brand-teal text-white; }
+            .rr-flag-unsaved { @apply bg-amber-100 text-amber-900; }
+            /* "Unsaved" sits on the card's top border so it never pushes the entry row around */
+            .rr-flag-floating { @apply absolute -top-2.5 right-3 z-[1] ring-2 ring-white; }
+            /* Collapsed entry: only the active run (and runs with unsaved entries) show their inputs */
+            .rr-run[data-expanded="false"] .rr-run-entry { display: none; }
+            .rr-run[data-expanded="true"] .rr-run-open { display: none; }
+            .rr-run[data-expanded="false"][data-has-entry="true"] { @apply cursor-pointer hover:border-brand-teal; }
+            .rr-flag-rerun { @apply bg-amber-100 text-amber-900; }
+            .rr-flag-editing { @apply bg-brand-teal text-white; }
+
+            .rr-result { @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm sm:text-base font-semibold tabular-nums; }
+            .rr-result-ok { @apply bg-green-50 text-green-800 ring-1 ring-inset ring-green-200; }
+            .rr-result-fail { @apply bg-red-50 text-red-800 ring-1 ring-inset ring-red-200; }
+
+            /* Penalty toggles: large tap targets, check mark + fill when selected */
+            .rr-penalty { @apply relative inline-flex cursor-pointer; }
+            .rr-penalty-chip {
+                @apply inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border border-gray-300 bg-white
+                       text-sm font-semibold text-gray-800 select-none transition-colors hover:border-brand-teal;
+            }
+            .rr-penalty input:checked + .rr-penalty-chip { @apply bg-brand-petrol border-brand-petrol text-white; }
+            .rr-penalty input:focus-visible + .rr-penalty-chip { @apply ring-2 ring-brand-teal ring-offset-2; }
+            /* The check mark's space is always reserved, so selecting a penalty never changes the toggle's width */
+            .rr-penalty .rr-check { @apply inline w-4 h-4 shrink-0 invisible; }
+            .rr-penalty input:checked + .rr-penalty-chip .rr-check { @apply visible; }
         }
     </style>
 
@@ -1128,39 +1179,53 @@
 
             <!-- Record Times Page -->
             <div id="page-record" class="page">
-                <div class="max-w-4xl mx-auto">
-                    <div class="bg-white rounded-lg shadow-md p-6">
-                        <h2 id="record-page-title" class="text-2xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
-                            Record Runs
-                            <span class="tooltip">
-                                <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                </svg>
-                                <span class="tooltip-text">Record run results for each team in your event. For time-based events, enter the time in seconds and check any penalty boxes. For points-based events, enter the score(s).</span>
-                            </span>
-                        </h2>
-
-                        <!-- Select Event -->
-                        <div class="mb-6">
-                            <label class="block text-sm font-medium mb-2">Select Event</label>
-                            <select id="record-event-select"
-                                    class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
-                                    style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
-                                <option value="">Choose an event...</option>
-                            </select>
+                <!-- The page name is shown in the header, so there is no heading repeated here -->
+                <div class="rr-page">
+                    <section class="rr-card !py-4" aria-label="Event">
+                        <div class="flex flex-col md:flex-row md:items-end gap-3 md:gap-6">
+                            <div class="flex-1 min-w-0">
+                                <label for="record-event-select" class="rr-label flex items-center gap-2">
+                                    Event
+                                    <span class="tooltip">
+                                        <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                        <span class="tooltip-text">Only active events are listed. Enter each run's result and press Record (or Enter). Completed events can be reactivated from View Results or Manage Events.</span>
+                                    </span>
+                                </label>
+                                <select id="record-event-select" class="rr-input rr-select">
+                                    <option value="">Choose an event...</option>
+                                </select>
+                            </div>
+                            <!-- Scoring configuration of the selected event (filled by record.js) -->
+                            <div id="record-scoring-mode" class="hidden md:pb-2 text-sm text-gray-700" aria-live="polite"></div>
                         </div>
+                        <!-- Shown when there are no active events -->
+                        <div id="record-no-events" class="hidden rr-empty-state mt-4">
+                            <h3 class="text-lg font-bold text-brand-petrol">No active events</h3>
+                            <p class="text-gray-600 mt-1 mb-5">Create an event, or reactivate a completed one, to start recording runs.</p>
+                            <button type="button" onclick="router.navigate('events')" class="rr-btn rr-btn-primary">Go to Manage Events</button>
+                        </div>
+                    </section>
 
-                        <!-- Teams List -->
-                        <div id="record-teams-section" class="hidden">
-                            <h3 class="font-semibold mb-3">Teams</h3>
-                            <div id="record-teams-list" class="space-y-3"></div>
-                            <div class="mt-6 text-center">
-                                <button id="see-results-btn" onclick="goToResults()"
-                                        class="bg-brand-teal text-white px-8 py-3 rounded-lg hover:bg-brand-teal-dark font-semibold text-lg">
-                                    See Results →
-                                </button>
+                    <div id="record-teams-section" class="hidden space-y-3">
+                        <!-- Compact progress bar; stays at the top of the screen while scrolling a long draw -->
+                        <div id="record-progress-bar" class="sticky top-0 z-20 -mx-2 sm:mx-0 px-2 sm:px-0 pt-1 pb-2 bg-brand-white">
+                            <div id="record-progress" class="rr-card !p-3 sm:!p-4 shadow-sm">
+                                <!-- Row 1: summary + View Results; row 2: bar + %; row 3: fixed-height chips/hint line.
+                                     Fixed rows keep the bar's height constant, so nothing below it moves. -->
+                                <div class="flex items-center gap-3">
+                                    <div id="record-progress-summary" class="flex-1 min-w-0" role="status"></div>
+                                    <button id="see-results-btn" type="button" onclick="goToResults()" class="rr-btn rr-btn-sm rr-btn-outline shrink-0 !px-3 sm:!px-4" aria-label="View Results">
+                                        <span class="sm:hidden" aria-hidden="true">Results</span><span class="hidden sm:inline" aria-hidden="true">View Results</span>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                                    </button>
+                                </div>
+                                <div id="record-progress-detail" class="mt-2"></div>
                             </div>
                         </div>
+                        <!-- Screen-reader announcements ("Run 3 recorded: 10.50 seconds") -->
+                        <p id="record-live" class="sr-only" aria-live="polite"></p>
+                        <!-- Runs in draw order (rendered by record.js) -->
+                        <ol id="record-teams-list" class="space-y-3" aria-label="Runs in draw order"></ol>
                     </div>
                 </div>
             </div>

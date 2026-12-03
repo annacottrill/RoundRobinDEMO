@@ -426,6 +426,9 @@ async function handleCreateEvent(e) {
 
         // Reset form
         e.target.reset();
+        // reset() puts Scoring Type back to Time; refresh the Points-only and Time-only sections to match
+        // (otherwise "Track Headers & Heelers" stayed visible and a "Separate" event saved as Time)
+        updateScoringTypeUI();
         document.getElementById('event-date').value = app.getTodayDate();
         clearRoperSelections(); // Clear all selections after a successful create
         // Clear the searches too, so the lists show every roper again
@@ -1292,26 +1295,11 @@ function toggleSelectAll(position) {
 
 
 /**
- * Go to Record Runs with an event selected.
- * Record Runs fills its event list asynchronously, so wait (up to 3 seconds) for the event's
- * option to appear instead of relying on a fixed delay, which failed on slower devices.
+ * Go to Record Runs with an event selected (Record Runs selects it once its list has loaded).
  * @param {number} eventId
  */
 function openRecordRunsFor(eventId) {
-    router.navigate('record');
-    const started = Date.now();
-    const trySelect = () => {
-        const selectElement = document.getElementById('record-event-select');
-        const option = selectElement && selectElement.querySelector(`option[value="${eventId}"]`);
-        if (option) {
-            selectElement.value = eventId;
-            // Trigger change event to load the teams
-            selectElement.dispatchEvent(new Event('change'));
-        } else if (Date.now() - started < 3000) {
-            setTimeout(trySelect, 50);
-        }
-    };
-    setTimeout(trySelect, 50);
+    app.navigateAndSelect('record', 'record-event-select', eventId);
 }
 
 /**

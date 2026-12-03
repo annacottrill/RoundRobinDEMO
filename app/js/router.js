@@ -113,14 +113,11 @@ const router = {
      * @param {string} page - Page that was loaded
      */
     triggerPageLoad(page) {
+        // Each page script listens for 'pageload' and runs its own load function.
+        // (The router used to also call load<Page>Page() directly, so every page loaded twice;
+        // the second run could undo a selection made after the first.)
         const event = new CustomEvent('pageload', { detail: { page } });
         window.dispatchEvent(event);
-
-        // Call page-specific load function if it exists
-        const loadFunctionName = `load${page.charAt(0).toUpperCase() + page.slice(1)}Page`;
-        if (typeof window[loadFunctionName] === 'function') {
-            window[loadFunctionName]();
-        }
     }
 };
 

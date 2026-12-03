@@ -137,6 +137,43 @@ const app = {
         }, 3000);
     },
 
+    // Selections to apply once a page has filled its event dropdown (see navigateAndSelect)
+    pendingSelections: {},
+
+    /**
+     * Go to a page and select an event in its dropdown once the page has loaded its options.
+     * Replaces fixed setTimeout delays, which failed when a page loaded slowly.
+     * @param {string} page - Route, e.g. 'record' or 'results'
+     * @param {string} selectId - The page's event <select> id
+     * @param {number|string} value - Event ID to select
+     */
+    navigateAndSelect(page, selectId, value) {
+        this.pendingSelections[selectId] = String(value);
+        if (window.router && router.currentPage === page) {
+            // Already there: the page won't reload, so apply now
+            this.applyPendingSelection(selectId);
+        } else {
+            router.navigate(page);
+        }
+    },
+
+    /**
+     * Called by a page after it fills its event dropdown. Selects the pending event (if any and if
+     * it is in the list) and fires 'change' so the page shows it.
+     * @param {string} selectId
+     * @returns {boolean} whether a selection was applied
+     */
+    applyPendingSelection(selectId) {
+        const value = this.pendingSelections[selectId];
+        if (value === undefined) return false;
+        delete this.pendingSelections[selectId];
+        const select = document.getElementById(selectId);
+        if (!select || !select.querySelector(`option[value="${value}"]`)) return false;
+        select.value = value;
+        select.dispatchEvent(new Event('change'));
+        return true;
+    },
+
     /**
      * Escape text for safe use in HTML (names can contain quotes or < >)
      * @param {*} text

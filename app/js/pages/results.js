@@ -60,6 +60,9 @@ async function loadResultsPage() {
             option.textContent = `${event.name} - ${app.formatDate(event.date)}`;
             select.appendChild(option);
         });
+
+        // Pre-select an event if another page sent us here for one (View Results, Home recent events)
+        app.applyPendingSelection('results-event-select');
     } catch (error) {
         console.error('Error loading results page:', error);
         app.showNotification('Error loading page', 'error');
@@ -313,7 +316,7 @@ async function displayResults(eventId) {
                                 return `
                                     <tr class="${rowClass}">
                                         <td class="border border-blue-200 p-1 sm:p-3 text-center">${rankBadge}</td>
-                                        <td class="border border-blue-200 p-1 sm:p-3">${header.name}</td>
+                                        <td class="border border-blue-200 p-1 sm:p-3">${app.escapeHtml(header.name)}</td>
                                         <td class="border border-blue-200 p-1 sm:p-3 text-center font-bold text-gray-700">${header.totalRuns}</td>
                                         <td class="border border-blue-200 p-1 sm:p-3 text-center font-bold text-green-600">${header.catches}</td>
                                         <td class="border border-blue-200 p-1 sm:p-3 text-center ${header.noTimes > 0 ? 'text-red-600' : 'text-gray-400'}">${header.noTimes}</td>
@@ -390,7 +393,7 @@ async function displayResults(eventId) {
                                 return `
                                     <tr class="${rowClass}">
                                         <td class="border border-green-200 p-1 sm:p-3 text-center">${rankBadge}</td>
-                                        <td class="border border-green-200 p-1 sm:p-3">${heeler.name}</td>
+                                        <td class="border border-green-200 p-1 sm:p-3">${app.escapeHtml(heeler.name)}</td>
                                         <td class="border border-green-200 p-1 sm:p-3 text-center font-bold text-gray-700">${heeler.totalRuns}</td>
                                         <td class="border border-green-200 p-1 sm:p-3 text-center font-bold text-green-600">${heeler.catches}</td>
                                         <td class="border border-green-200 p-1 sm:p-3 text-center ${heeler.noTimes > 0 ? 'text-red-600' : 'text-gray-400'}">${heeler.noTimes}</td>
@@ -500,11 +503,11 @@ async function generateIndividualStatistics(eventId, stats, event, cfg) {
 
                             return `
                                 <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                                    <div class="font-semibold text-blue-900 mb-2">${header.name}</div>
+                                    <div class="font-semibold text-blue-900 mb-2">${app.escapeHtml(header.name)}</div>
                                     <div class="text-sm space-y-1">
                                         ${roperRuns.runs.map(run => `
                                             <div class="flex justify-between items-center py-1 border-b border-blue-100 last:border-0">
-                                                <span class="text-gray-700">w/ ${run.partner}</span>
+                                                <span class="text-gray-700">w/ ${app.escapeHtml(run.partner)}</span>
                                                 <span class="font-mono ${run.isCatch ? 'text-green-600 font-semibold' : 'text-red-600'}">${run.isCatch ? cfg.formatRunValue(run.value) : cfg.labels.fail}</span>
                                             </div>
                                         `).join('')}
@@ -542,11 +545,11 @@ async function generateIndividualStatistics(eventId, stats, event, cfg) {
 
                             return `
                                 <div class="bg-green-50 p-4 rounded-lg border border-green-200">
-                                    <div class="font-semibold text-green-900 mb-2">${heeler.name}</div>
+                                    <div class="font-semibold text-green-900 mb-2">${app.escapeHtml(heeler.name)}</div>
                                     <div class="text-sm space-y-1">
                                         ${roperRuns.runs.map(run => `
                                             <div class="flex justify-between items-center py-1 border-b border-green-100 last:border-0">
-                                                <span class="text-gray-700">w/ ${run.partner}</span>
+                                                <span class="text-gray-700">w/ ${app.escapeHtml(run.partner)}</span>
                                                 <span class="font-mono ${run.isCatch ? 'text-green-600 font-semibold' : 'text-red-600'}">${run.isCatch ? cfg.formatRunValue(run.value) : cfg.labels.fail}</span>
                                             </div>
                                         `).join('')}
@@ -760,11 +763,8 @@ async function markEventActive(eventId) {
  * @param {number} eventId - Event ID to select
  */
 function goToRecordTimes(eventId) {
-    router.navigate('record');
-    setTimeout(() => {
-        document.getElementById('record-event-select').value = eventId;
-        document.getElementById('record-event-select').dispatchEvent(new Event('change'));
-    }, 100);
+    // Record Runs selects the event once its list has loaded
+    app.navigateAndSelect('record', 'record-event-select', eventId);
 }
 
 // Export functions to global scope
