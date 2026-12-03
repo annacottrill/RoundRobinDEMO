@@ -4,6 +4,20 @@
  */
 
 /**
+ * Escape text for safe use in HTML, so names like O'Brien or "Tex" <Jr> display as typed
+ * and can't break the markup.
+ * @param {string} text
+ */
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
  * Load and display all ropers
  */
 async function loadRopersPage() {
@@ -33,9 +47,21 @@ async function displayRopers(searchTerm = '') {
     try {
         const ropers = await dbHelpers.getAllRopers();
         const ropersList = document.getElementById('ropers-list');
+        const countElement = document.getElementById('ropers-count');
+        const plural = (n) => `${n} ${n === 1 ? 'roper' : 'ropers'}`;
 
         if (ropers.length === 0) {
-            ropersList.innerHTML = '<p class="text-gray-500 italic">No ropers added yet.</p>';
+            if (countElement) countElement.textContent = '';
+            ropersList.innerHTML = `
+                <div class="rr-empty-state mt-2">
+                    <div class="mx-auto mb-3 w-12 h-12 rounded-full bg-brand-pale text-brand-teal flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-brand-petrol">No ropers added yet</h3>
+                    <p class="text-gray-600 mt-1">Use the form above to add your first roper.</p>
+                </div>`;
             return;
         }
 
@@ -47,40 +73,41 @@ async function displayRopers(searchTerm = '') {
         // Sort ropers by name
         filteredRopers.sort((a, b) => a.name.localeCompare(b.name));
 
+        if (countElement) {
+            countElement.textContent = searchTerm
+                ? `${filteredRopers.length} of ${plural(ropers.length)}`
+                : plural(ropers.length);
+        }
+
         if (filteredRopers.length === 0) {
-            ropersList.innerHTML = '<p class="text-gray-500 italic">No ropers match your search.</p>';
+            ropersList.innerHTML = '<p class="py-6 text-center text-gray-600">No ropers match your search.</p>';
             return;
         }
 
-        ropersList.innerHTML = filteredRopers.map(roper => `
-            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                <div class="flex-grow">
-                    <div class="flex items-center gap-3">
-                        <h4 class="font-semibold">${roper.name}</h4>
-                        <span class="px-2 py-1 rounded text-xs font-medium ${
-                            roper.position === 'header' ? 'bg-blue-100 text-blue-800' :
-                            roper.position === 'heeler' ? 'bg-green-100 text-green-800' :
-                            'bg-purple-100 text-purple-800'
-                        }">
-                            ${roper.position.charAt(0).toUpperCase() + roper.position.slice(1)}
-                        </span>
+        ropersList.innerHTML = filteredRopers.map(roper => {
+            const name = escapeHtml(roper.name);
+            const positionLabel = roper.position.charAt(0).toUpperCase() + roper.position.slice(1);
+            return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h4 class="font-semibold text-brand-petrol break-words">${name}</h4>
+                        <span class="rr-badge ${roper.position === 'heeler' ? 'rr-badge-heeler' : 'rr-badge-header'}">${positionLabel}</span>
                     </div>
-                    <p class="text-sm text-gray-600 mt-1">
-                        Skill Level: ${roper.skillLevel}/10
-                    </p>
+                    <p class="text-sm text-gray-600 mt-0.5">Skill Level: ${roper.skillLevel}/10</p>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="editRoper(${roper.id})"
-                            class="px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark text-sm">
+                <div class="flex gap-2 shrink-0">
+                    <button type="button" onclick="editRoper(${roper.id})" aria-label="Edit ${name}"
+                            class="rr-btn rr-btn-sm rr-btn-outline flex-1 sm:flex-none">
                         Edit
                     </button>
-                    <button onclick="deleteRoper(${roper.id}, '${roper.name}')"
-                            class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm">
+                    <button type="button" onclick="deleteRoper(${roper.id})" aria-label="Delete ${name}"
+                            class="rr-btn rr-btn-sm rr-btn-danger-outline flex-1 sm:flex-none">
                         Delete
                     </button>
                 </div>
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
     } catch (error) {
         console.error('Error displaying ropers:', error);
     }
@@ -223,11 +250,14 @@ async function handleEditRoper(e) {
 
 /**
  * Delete a roper
- * @param {number} id - Roper ID
- * @param {string} name - Roper name (for confirmation)
+ * @param {number} id - Roper ID (the name is looked up, so names with quotes are safe)
  */
-async function deleteRoper(id, name) {
+async function deleteRoper(id) {
     try {
+        const roper = await dbHelpers.getRoper(id);
+        if (!roper) return;
+        const name = roper.name;
+
         // Check if roper is used in any events
         const usageInfo = await dbHelpers.isRoperUsedInEvents(id);
 
