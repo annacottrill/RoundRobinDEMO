@@ -47,13 +47,20 @@ test.describe('Manage Events', () => {
 
         await expect(toast(page, 'Event "Spring Classic" created with 4 teams!')).toBeVisible();
 
-        const teams = page.locator('#pairings-list > div');
+        const teams = page.locator('#pairings-list > tr');
         await expect(teams).toHaveCount(4);
-        // Headers stay in order, heelers rotate each round.
-        await expect(teams.nth(0)).toContainText(/Header A\s*&\s*Heeler X/);
-        await expect(teams.nth(1)).toContainText(/Header B\s*&\s*Heeler Y/);
-        await expect(teams.nth(2)).toContainText(/Header A\s*&\s*Heeler Y/);
-        await expect(teams.nth(3)).toContainText(/Header B\s*&\s*Heeler X/);
+        await expect(page.locator('#pairings-count')).toHaveText('4 teams');
+        // Headers stay in order, heelers rotate each round. Columns: Run, Header, Heeler, Round.
+        const rows = await teams.evaluateAll((trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim())));
+        expect(rows).toEqual([
+            ['1', 'Header A', 'Heeler X', '1'],
+            ['2', 'Header B', 'Heeler Y', '2'],
+            ['3', 'Header A', 'Heeler Y', '3'],
+            ['4', 'Header B', 'Heeler X', '4'],
+        ]);
+        // Round numbers come straight from the stored pairings
+        const stored = await page.evaluate(async () => (await window.db.events.toArray())[0].pairings.map((p) => String(p.round)));
+        expect(rows.map((r) => r[3])).toEqual(stored);
 
         // Form resets after creating
         await expect(page.locator('#event-name')).toHaveValue('');
@@ -73,12 +80,9 @@ test.describe('Manage Events', () => {
         await page.locator('#select-all-heelers').check();
         await page.getByRole('button', { name: 'Generate Event' }).click();
 
-        const teams = page.locator('#pairings-list > div');
+        const teams = page.locator('#pairings-list > tr');
         await expect(teams).toHaveCount(6);
-        const pairs = (await teams.allInnerTexts()).map((t) => {
-            const [, header, heeler] = t.match(/(Header \w)\s*&\s*(Heeler \w)/);
-            return `${header}/${heeler}`;
-        });
+        const pairs = await teams.evaluateAll((trs) => trs.map((tr) => `${tr.cells[1].textContent.trim()}/${tr.cells[2].textContent.trim()}`));
         expect(new Set(pairs).size).toBe(6);
     });
 

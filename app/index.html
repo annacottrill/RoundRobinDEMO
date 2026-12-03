@@ -75,6 +75,56 @@
             .rr-badge-heeler { background-color: var(--position-heeler-bg); color: var(--position-heeler-text); }
             .rr-empty-state { @apply rounded-lg border-2 border-dashed border-brand-border bg-brand-white px-4 py-8 text-center; }
 
+            /* Status badges (events) */
+            .rr-badge-active { @apply bg-brand-pale text-brand-petrol; }
+            .rr-badge-completed { @apply bg-green-100 text-green-800; }
+
+            /* Form sections inside a card, separated by subtle dividers */
+            .rr-section { @apply border-t border-brand-border pt-6 mt-6; }
+            .rr-section-title { @apply text-base font-bold text-brand-petrol mb-3 flex items-center gap-2; }
+
+            /* Segmented control: radio inputs (sr-only peer) with a styled span */
+            .rr-segmented { @apply inline-flex flex-wrap rounded-lg border border-brand-border bg-brand-white p-1 gap-1; }
+            .rr-segmented-option {
+                @apply block min-h-[40px] px-5 py-2 rounded-md text-sm font-semibold text-brand-petrol cursor-pointer transition-colors
+                       hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white
+                       peer-focus-visible:ring-2 peer-focus-visible:ring-brand-teal peer-focus-visible:ring-offset-2;
+            }
+
+            /* Tabs */
+            .rr-tabs { @apply flex gap-1 border-b border-brand-border overflow-x-auto; }
+            .rr-tab {
+                @apply inline-flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] px-3 sm:px-4 py-3 -mb-px border-b-2 border-transparent rounded-t-md
+                       text-sm sm:text-base font-semibold text-gray-600 text-center sm:whitespace-nowrap transition-colors
+                       hover:text-brand-petrol focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal;
+            }
+            .rr-tab[aria-selected="true"] { @apply border-brand-teal text-brand-petrol; }
+
+            /* Roper selection lists (Manage Events) */
+            .rr-roster-list { @apply border border-brand-border rounded-lg bg-white overflow-y-auto divide-y divide-brand-border; max-height: 400px; }
+            .rr-roster-row {
+                @apply flex items-center gap-3 px-3 py-2 min-h-[44px] cursor-pointer text-sm text-gray-900 transition-colors hover:bg-brand-white;
+            }
+            .rr-roster-all { @apply font-semibold text-brand-petrol bg-brand-white sticky top-0 z-[1]; }
+            .rr-roster-header .rr-roster-row:not(.rr-roster-all):has(input:checked) { background-color: var(--position-header-bg); }
+            .rr-roster-heeler .rr-roster-row:not(.rr-roster-all):has(input:checked) { background-color: var(--position-heeler-bg); }
+            .rr-checkbox { @apply w-5 h-5 shrink-0 rounded cursor-pointer accent-brand-teal; }
+
+            /* Compact data table */
+            .rr-table { @apply w-full text-sm border-collapse; }
+            .rr-table th { @apply sticky top-0 z-[1] bg-brand-white text-left text-xs font-semibold uppercase tracking-wider text-gray-600 px-3 py-2 border-b border-brand-border; }
+            .rr-table td { @apply px-3 py-2 border-b border-brand-border text-gray-900 align-top; }
+            .rr-table tbody tr:last-child td { @apply border-b-0; }
+
+            /* Dialogs */
+            .rr-modal-backdrop { @apply fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4; }
+            .rr-modal { @apply w-full max-w-md max-h-[90vh] flex flex-col rounded-lg bg-white shadow-xl; }
+            .rr-modal-header { @apply flex items-start justify-between gap-3 px-6 pt-5 pb-3; }
+            .rr-modal-title { @apply text-lg font-bold text-brand-petrol; }
+            .rr-modal-body { @apply px-6 pb-4 overflow-y-auto min-h-0 flex-1; }
+            .rr-modal-footer { @apply flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-6 py-4 border-t border-brand-border; }
+            .rr-icon-btn { @apply inline-flex items-center justify-center w-11 h-11 -mr-2 -mt-1 rounded-lg text-gray-500 hover:text-brand-petrol hover:bg-brand-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal; }
+            .rr-btn-danger { @apply bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-700; }
         }
     </style>
 
@@ -498,199 +548,177 @@
 
             <!-- Manage Events Page -->
             <div id="page-events" class="page">
-                <div class="max-w-4xl mx-auto">
-                    <div class="bg-white rounded-lg shadow-md p-3 sm:p-6">
-                        <h2 class="text-2xl font-bold text-brand-petrol mb-6">Manage Events</h2>
+                <!-- The page name is shown in the header, so there is no heading repeated here -->
+                <div class="rr-page">
+                    <div class="rr-tabs !overflow-visible" role="tablist" aria-label="Manage Events">
+                        <!-- Shorter visible labels on phones; the full name stays as the accessible name -->
+                        <button type="button" role="tab" id="events-tab-create" class="rr-tab" aria-controls="events-panel-create" aria-selected="true" aria-label="Create New Event">
+                            <span class="sm:hidden" aria-hidden="true">New Event</span>
+                            <span class="hidden sm:inline" aria-hidden="true">Create New Event</span>
+                        </button>
+                        <button type="button" role="tab" id="events-tab-manage" class="rr-tab" aria-controls="events-panel-manage" aria-selected="false" tabindex="-1" aria-label="Manage Existing Events">
+                            <span class="sm:hidden" aria-hidden="true">Existing Events</span>
+                            <span class="hidden sm:inline" aria-hidden="true">Manage Existing Events</span>
+                            <span id="events-tab-count" class="rr-badge rr-badge-active hidden" aria-hidden="true"></span>
+                        </button>
+                    </div>
 
-                        <!-- Create New Event Section -->
-                        <div class="mb-8 border-2 border-brand-pale rounded-lg p-4 bg-brand-pale">
-                            <h3 class="text-xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                                </svg>
-                                Create New Event
-                            </h3>
-
-                            <!-- Create Event Form -->
-                            <form id="create-event-form" class="p-2 sm:p-4 bg-white rounded-lg">
-                                <!-- Scoring Type Toggle -->
-                                <div class="mb-4 p-3 bg-brand-pale rounded-lg border border-brand-pale">
-                                    <label class="block text-sm font-semibold mb-2 text-brand-petrol">Scoring Type</label>
-                                    <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="event-scoring-type" value="time" class="sr-only peer" checked onchange="updateScoringTypeUI()">
-                                            <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                Time
-                                            </span>
-                                        </label>
-                                        <label class="cursor-pointer border-l-2 border-brand-teal/40">
-                                            <input type="radio" name="event-scoring-type" value="points" class="sr-only peer" onchange="updateScoringTypeUI()">
-                                            <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                Points
-                                            </span>
-                                        </label>
-                                    </div>
-
-                                    <!-- Points Tracking Sub-Toggle -->
-                                    <div id="points-tracking-section" class="hidden mt-3 pt-3 border-t border-brand-pale">
-                                        <label class="block text-sm font-semibold mb-2 text-brand-petrol">Track Headers &amp; Heelers</label>
-                                        <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
-                                            <label class="cursor-pointer">
-                                                <input type="radio" name="event-points-tracking" value="together" class="sr-only peer" checked>
-                                                <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                    Together
-                                                </span>
-                                            </label>
-                                            <label class="cursor-pointer border-l-2 border-brand-teal/40">
-                                                <input type="radio" name="event-points-tracking" value="separate" class="sr-only peer">
-                                                <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                    Separate
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <h4 class="font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
-                                    Event Details
-                                <span class="tooltip">
-                                    <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    <span class="tooltip-text">Create a new roping event by entering the event name and date. You'll then select which ropers will participate.</span>
-                                </span>
-                            </h3>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                                <div>
-                                    <label class="block text-sm font-medium mb-1">Event Name</label>
-                                    <input type="text" id="event-name" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium mb-1">Date</label>
-                                    <input type="date" id="event-date" required
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium mb-1 flex items-center gap-2">
-                                        Places to Pay
-                                        <span class="tooltip">
-                                            <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <span class="tooltip-text">Number of top places that will receive payouts (e.g., enter "3" to pay top 3 places). Leave empty if paying all participants or if payouts don't apply to this event.</span>
-                                        </span>
-                                    </label>
-                                    <input type="number" id="event-places-to-pay" min="1" value="3" placeholder="Optional"
-                                           oninput="generatePayoutFields()"
-                                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
-                                </div>
-                            </div>
-
-                            <!-- Penalties Section -->
-                            <div id="event-penalties-section" class="mb-4 p-2 sm:p-4 bg-gray-50 rounded-lg">
-                                <div class="flex justify-between items-center mb-3">
-                                    <label class="block text-sm font-medium flex items-center gap-2">
-                                        Penalties
-                                        <span class="tooltip">
-                                            <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <span class="tooltip-text">Define penalties that can be applied during runs (e.g., "One Leg" for 5 seconds, "Barrier" for 5 seconds). These will be automatically added to times when penalties occur.</span>
-                                        </span>
-                                    </label>
-                                    <button type="button" onclick="addPenalty()"
-                                            class="text-xs sm:text-sm px-2 sm:px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark whitespace-nowrap">
-                                        + Add
-                                    </button>
-                                </div>
-                                <div id="penalties-list" class="space-y-2">
-                                    <!-- Penalties will be added here dynamically -->
-                                    <div class="penalty-item flex gap-1 sm:gap-2 items-center">
-                                        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Penalty" value="One Leg">
-                                        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Sec" value="5" min="0" step="0.01">
-                                        <button type="button" onclick="removePenalty(this)" class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
-                                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <div class="penalty-item flex gap-1 sm:gap-2 items-center">
-                                        <input type="text" class="penalty-name flex-1 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Penalty" value="Barrier">
-                                        <input type="number" class="penalty-seconds w-16 sm:w-24 px-2 sm:px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal text-sm" placeholder="Sec" value="5" min="0" step="0.01">
-                                        <button type="button" onclick="removePenalty(this)" class="px-1 sm:px-2 py-2 text-red-600 hover:text-red-800 flex-shrink-0">
-                                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Select Ropers -->
-                            <div class="mb-4">
-                                <label class="block text-sm font-medium mb-3 flex items-center gap-2">
-                                    Select Participating Ropers
-                                    <span class="tooltip">
-                                        <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="tooltip-text">Select which ropers will participate in this event. The app will automatically generate round robin teams (every header paired with every heeler). Use the search box to find ropers quickly in large lists.</span>
-                                    </span>
+                    <!-- ===== Create New Event ===== -->
+                    <div id="events-panel-create" role="tabpanel" aria-labelledby="events-tab-create" class="space-y-4 sm:space-y-6">
+                <form id="create-event-form" class="rr-card">
+                    <section aria-labelledby="create-scoring-heading">
+                        <h3 id="create-scoring-heading" class="rr-section-title">Scoring Settings</h3>
+                    <div class="flex flex-col sm:flex-row gap-4 sm:gap-8">
+                        <fieldset>
+                            <legend class="rr-label">Scoring Type</legend>
+                            <div class="rr-segmented">
+                                <label>
+                                    <input type="radio" name="event-scoring-type" value="time" class="sr-only peer" checked onchange="updateScoringTypeUI()">
+                                    <span class="rr-segmented-option">Time</span>
                                 </label>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <!-- Headers Section -->
-                                    <div>
-                                        <div class="flex items-center justify-between mb-2">
-                                            <h4 class="text-sm font-semibold text-blue-800 flex items-center gap-2">
-                                                <span class="inline-block w-3 h-3 rounded-full bg-blue-600"></span>
-                                                Headers
-                                            </h4>
-                                            <span id="header-count" class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
-                                                0 selected
-                                            </span>
-                                        </div>
-                                        <input type="text" id="event-headers-search" placeholder="Search headers..."
-                                               class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-brand-teal">
-                                        <div id="event-headers-selection" class="border rounded-lg p-3 bg-blue-50 max-h-80 overflow-y-auto space-y-1" style="max-height: 400px;">
-                                            <p class="text-gray-500 italic text-sm">No headers available</p>
-                                        </div>
-                                        <button type="button" onclick="openAddRoperModal('header')"
-                                                class="mt-2 w-full px-3 py-2 text-sm bg-blue-100 text-blue-800 border border-blue-300 rounded-lg hover:bg-blue-200 transition-colors flex items-center justify-center gap-2">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                            </svg>
-                                            Add Header
-                                        </button>
-                                    </div>
-
-                                    <!-- Heelers Section -->
-                                    <div>
-                                        <div class="flex items-center justify-between mb-2">
-                                            <h4 class="text-sm font-semibold text-green-800 flex items-center gap-2">
-                                                <span class="inline-block w-3 h-3 rounded-full bg-green-600"></span>
-                                                Heelers
-                                            </h4>
-                                            <span id="heeler-count" class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                                                0 selected
-                                            </span>
-                                        </div>
-                                        <input type="text" id="event-heelers-search" placeholder="Search heelers..."
-                                               class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-green-500">
-                                        <div id="event-heelers-selection" class="border rounded-lg p-3 bg-green-50 max-h-80 overflow-y-auto space-y-1" style="max-height: 400px;">
-                                            <p class="text-gray-500 italic text-sm">No heelers available</p>
-                                        </div>
-                                        <button type="button" onclick="openAddRoperModal('heeler')"
-                                                class="mt-2 w-full px-3 py-2 text-sm bg-green-100 text-green-800 border border-green-300 rounded-lg hover:bg-green-200 transition-colors flex items-center justify-center gap-2">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                            </svg>
-                                            Add Heeler
-                                        </button>
-                                    </div>
-                                </div>
+                                <label>
+                                    <input type="radio" name="event-scoring-type" value="points" class="sr-only peer" onchange="updateScoringTypeUI()">
+                                    <span class="rr-segmented-option">Points</span>
+                                </label>
                             </div>
+                        </fieldset>
+                        <div id="points-tracking-section" class="hidden">
+                        <fieldset>
+                            <legend class="rr-label">Track Headers &amp; Heelers</legend>
+                            <div class="rr-segmented">
+                                <label>
+                                    <input type="radio" name="event-points-tracking" value="together" class="sr-only peer" checked>
+                                    <span class="rr-segmented-option">Together</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="event-points-tracking" value="separate" class="sr-only peer">
+                                    <span class="rr-segmented-option">Separate</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                        </div>
+                    </div>
+                    </section>
+
+                    <section class="rr-section" aria-labelledby="create-details-heading">
+                        <h3 id="create-details-heading" class="rr-section-title">
+                            Event Details
+                            <span class="tooltip">
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="tooltip-text">Create a new roping event by entering the event name and date. You'll then select which ropers will participate.</span>
+                            </span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="event-name" class="rr-label">Event Name</label>
+                                <input type="text" id="event-name" required class="rr-input" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="event-date" class="rr-label">Date</label>
+                                <input type="date" id="event-date" required class="rr-input">
+                            </div>
+                            <div>
+                                <label for="event-places-to-pay" class="rr-label flex items-center gap-2">
+                                    Places to Pay
+                                    <span class="tooltip">
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="tooltip-text">Number of top places that will receive payouts (e.g., enter "3" to pay top 3 places). Leave empty if paying all participants or if payouts don&#39;t apply to this event.</span>
+                            </span>
+                                </label>
+                                <input type="number" id="event-places-to-pay" min="1" value="3" placeholder="Optional"
+                                       oninput="generatePayoutFields()" class="rr-input">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Penalties (time scoring only; hidden, not cleared, for points) -->
+                    <section id="event-penalties-section" class="rr-section" aria-labelledby="create-penalties-heading">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <h3 id="create-penalties-heading" class="rr-section-title !mb-0">
+                                Penalties
+                                <span class="tooltip">
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="tooltip-text">Define penalties that can be applied during runs (e.g., "One Leg" for 5 seconds, "Barrier" for 5 seconds). These will be automatically added to times when penalties occur.</span>
+                            </span>
+                            </h3>
+                            <button type="button" onclick="addPenalty()" class="rr-btn rr-btn-sm rr-btn-outline">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
+                                Add Penalty
+                            </button>
+                        </div>
+                        <div id="penalties-list" class="space-y-2 max-w-2xl">
+                            <div class="penalty-item flex gap-2 items-center">
+                                <input type="text" class="penalty-name rr-input flex-1 min-w-0" placeholder="Penalty name" aria-label="Penalty name" value="One Leg">
+                                <input type="number" class="penalty-seconds rr-input w-24 sm:w-28" placeholder="Seconds" aria-label="Penalty seconds" value="5" min="0" step="0.01">
+                                <button type="button" onclick="removePenalty(this)" class="rr-icon-btn !m-0 text-red-700 hover:text-red-800 hover:bg-red-50" aria-label="Remove penalty">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                            <div class="penalty-item flex gap-2 items-center">
+                                <input type="text" class="penalty-name rr-input flex-1 min-w-0" placeholder="Penalty name" aria-label="Penalty name" value="Barrier">
+                                <input type="number" class="penalty-seconds rr-input w-24 sm:w-28" placeholder="Seconds" aria-label="Penalty seconds" value="5" min="0" step="0.01">
+                                <button type="button" onclick="removePenalty(this)" class="rr-icon-btn !m-0 text-red-700 hover:text-red-800 hover:bg-red-50" aria-label="Remove penalty">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="rr-section" aria-labelledby="create-ropers-heading">
+                        <h3 id="create-ropers-heading" class="rr-section-title">
+                            Select Participating Ropers
+                            <span class="tooltip">
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="tooltip-text">Select which ropers will participate in this event. The app will automatically generate round robin teams (every header paired with every heeler). Use the search box to find ropers quickly in large lists.</span>
+                            </span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="rr-roster-header flex flex-col min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h4 class="text-sm font-bold text-brand-petrol">Headers</h4>
+                                <span id="header-count" class="rr-badge rr-badge-header">0 selected</span>
+                            </div>
+                            <div class="relative mb-2">
+                                <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path></svg>
+                                <input type="text" id="event-headers-search" placeholder="Search headers..." aria-label="Search headers" class="rr-input pl-9 text-sm" autocomplete="off">
+                            </div>
+                            <!-- Grows to match the other list on desktop (up to a max height), scrolls on its own -->
+                            <div id="event-headers-selection" class="rr-roster-list flex-1">
+                                <p class="p-3 text-sm text-gray-600">No headers available</p>
+                            </div>
+                            <button type="button" onclick="openAddRoperModal('header')" class="rr-btn rr-btn-sm rr-btn-outline mt-3 w-full">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
+                                Add Header
+                            </button>
+                        </div>
+                        <div class="rr-roster-heeler flex flex-col min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h4 class="text-sm font-bold text-brand-petrol">Heelers</h4>
+                                <span id="heeler-count" class="rr-badge rr-badge-heeler">0 selected</span>
+                            </div>
+                            <div class="relative mb-2">
+                                <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path></svg>
+                                <input type="text" id="event-heelers-search" placeholder="Search heelers..." aria-label="Search heelers" class="rr-input pl-9 text-sm" autocomplete="off">
+                            </div>
+                            <!-- Grows to match the other list on desktop (up to a max height), scrolls on its own -->
+                            <div id="event-heelers-selection" class="rr-roster-list flex-1">
+                                <p class="p-3 text-sm text-gray-600">No heelers available</p>
+                            </div>
+                            <button type="button" onclick="openAddRoperModal('heeler')" class="rr-btn rr-btn-sm rr-btn-outline mt-3 w-full">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
+                                Add Heeler
+                            </button>
+                        </div>
+                        </div>
+                    </section>
 
                             <!-- Money Management Section -->
                             <div class="hidden mb-4 p-3 sm:p-4 bg-green-50 border border-green-300 rounded-lg">
@@ -764,227 +792,220 @@
                                 </div>
                             </div>
 
-                                <button type="submit"
-                                        class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
-                                    Generate Event
-                                </button>
-                            </form>
-                        </div>
 
-                        <!-- Generated Teams -->
-                        <div id="pairings-section" class="hidden">
-                            <h3 class="font-semibold mb-3">Generated Teams</h3>
-                            <div id="pairings-list" class="space-y-2"></div>
-                            <div class="mt-4">
-                                <button id="begin-event-btn" onclick="beginEvent()"
-                                        class="bg-brand-teal text-white px-8 py-3 rounded-lg hover:bg-brand-teal-dark font-semibold text-lg">
-                                    Begin Event →
-                                </button>
-                            </div>
-                        </div>
+                    <div class="rr-section flex">
+                        <button type="submit" class="rr-btn rr-btn-primary w-full sm:w-auto">Generate Event</button>
+                    </div>
+                </form>
 
-                        <!-- Manage Existing Events -->
-                        <div class="mt-8 border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
-                            <h3 class="text-xl font-bold text-brand-petrol mb-4 flex items-center gap-2">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                </svg>
-                                Manage Existing Events
+                <!-- Generated Teams -->
+                <section id="pairings-section" class="hidden rr-card" aria-labelledby="pairings-heading">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-baseline gap-3">
+                            <h2 id="pairings-heading" class="rr-card-title">Generated Teams</h2>
+                            <span id="pairings-count" class="text-sm text-gray-600"></span>
+                        </div>
+                        <!-- In the card header so it is reachable without scrolling a long list -->
+                        <button id="begin-event-btn" onclick="beginEvent()" class="rr-btn rr-btn-primary w-full sm:w-auto">
+                            Begin Event
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                        </button>
+                    </div>
+                    <div class="border border-brand-border rounded-lg overflow-auto max-h-[28rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal" tabindex="0" role="region" aria-label="Generated teams table">
+                        <table class="rr-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="w-14">Run</th>
+                                    <th scope="col">Header</th>
+                                    <th scope="col">Heeler</th>
+                                    <th scope="col" class="w-16 text-right">Round</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pairings-list"></tbody>
+                        </table>
+                    </div>
+                </section>
+                    </div>
+
+                    <!-- ===== Manage Existing Events ===== -->
+                    <div id="events-panel-manage" role="tabpanel" aria-labelledby="events-tab-manage" class="space-y-4 sm:space-y-6" hidden>
+                        <section class="rr-card" aria-labelledby="modify-select-heading">
+                            <h2 id="modify-select-heading" class="rr-card-title mb-4 flex items-center gap-2">
+                                Select an Event
                                 <span class="tooltip">
-                                    <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    <span class="tooltip-text">Edit existing events to change name, date, penalties, or participating ropers. Warning: Changing ropers or penalties will regenerate teams and delete all recorded times.</span>
-                                </span>
-                            </h3>
-                            <div class="mb-4">
-                                <label class="block text-sm font-medium mb-2">Select Event to Modify</label>
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="tooltip-text">Edit existing events to change name, date, penalties, or participating ropers. Warning: Changing ropers or penalties will regenerate teams and delete all recorded times.</span>
+                            </span>
+                            </h2>
+                            <div id="modify-event-picker">
+                                <label for="modify-event-select" class="rr-label">Select Event to Modify</label>
                                 <div class="flex gap-2">
-                                    <select id="modify-event-select"
-                                            class="flex-1 px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
-                                            style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
+                                    <select id="modify-event-select" class="rr-input rr-select flex-1 min-w-0">
                                         <option value="">Choose an event...</option>
                                     </select>
-                                    <button id="view-participants-btn" onclick="viewSelectedEventParticipants()"
-                                            class="hidden px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors whitespace-nowrap flex items-center gap-2">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button id="view-participants-btn" onclick="viewSelectedEventParticipants()" aria-label="View Participants"
+                                            class="hidden rr-btn rr-btn-outline shrink-0 px-3 sm:px-5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                         </svg>
                                         <span class="hidden sm:inline">View Participants</span>
                                     </button>
                                 </div>
                             </div>
+                            <!-- Shown instead of the picker when there are no events -->
+                            <div id="modify-events-empty" class="hidden rr-empty-state">
+                                <h3 class="text-lg font-bold text-brand-petrol">No events yet</h3>
+                                <p class="text-gray-600 mt-1 mb-5">Events you create will appear here for editing.</p>
+                                <button type="button" onclick="setEventsTab('create', true)" class="rr-btn rr-btn-primary">Create New Event</button>
+                            </div>
+                        </section>
 
-                            <!-- Event Modification Section -->
-                            <div id="modify-event-section" class="hidden">
-                                <div class="mb-4 p-3 sm:p-4 bg-white rounded-lg border-2 border-brand-pale">
-                                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-                                        <h3 class="text-lg font-semibold text-gray-800">Edit Event Details</h3>
-                                        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                                            <span id="modify-event-status-badge" class="inline-block px-3 py-1 rounded-full text-sm bg-brand-pale text-brand-petrol">
-                                                Active
-                                            </span>
-                                            <button id="toggle-event-status-btn" onclick="toggleEventStatus()"
-                                                    class="px-3 sm:px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 text-sm font-medium whitespace-nowrap">
-                                                Mark as Completed
-                                            </button>
+                        <!-- Event Modification Section -->
+                        <section id="modify-event-section" class="hidden rr-card" aria-labelledby="modify-event-heading">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <h2 id="modify-event-heading" class="rr-card-title">Edit Event</h2>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <span id="modify-event-status-badge" class="rr-badge rr-badge-active">Active</span>
+                                    <button id="toggle-event-status-btn" onclick="toggleEventStatus()" class="rr-btn rr-btn-sm rr-btn-outline">
+                                        Mark as Completed
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Completed Event View -->
+                            <div id="event-completed-view" class="hidden">
+                                <div class="rounded-lg border border-green-200 bg-green-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-green-100 text-green-800 flex items-center justify-center shrink-0" aria-hidden="true">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h3 id="completed-event-name" class="text-lg font-bold text-brand-petrol break-words">Event Name</h3>
+                                        <p id="completed-event-date" class="text-sm text-gray-600">Date</p>
+                                        <p class="text-sm text-green-800 mt-2">This event is marked as completed. It cannot be modified or have new times recorded.</p>
+                                    </div>
+                                    <button id="reactivate-event-btn" onclick="toggleEventStatus()" class="rr-btn rr-btn-primary w-full sm:w-auto">
+                                        Reactivate Event
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Active Event Editing View -->
+                            <div id="event-editing-view">
+                                <section aria-labelledby="modify-scoring-heading">
+                                    <h3 id="modify-scoring-heading" class="rr-section-title">Scoring Settings</h3>
+                                <div class="flex flex-col sm:flex-row gap-4 sm:gap-8">
+                        <fieldset>
+                            <legend class="rr-label">Scoring Type</legend>
+                            <div class="rr-segmented">
+                                <label>
+                                    <input type="radio" name="modify-event-scoring-type" value="time" class="sr-only peer" checked onchange="updateModifyScoringTypeUI()">
+                                    <span class="rr-segmented-option">Time</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="modify-event-scoring-type" value="points" class="sr-only peer" onchange="updateModifyScoringTypeUI()">
+                                    <span class="rr-segmented-option">Points</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                        <div id="modify-points-tracking-section" class="hidden">
+                        <fieldset>
+                            <legend class="rr-label">Track Headers &amp; Heelers</legend>
+                            <div class="rr-segmented">
+                                <label>
+                                    <input type="radio" name="modify-event-points-tracking" value="together" class="sr-only peer" checked>
+                                    <span class="rr-segmented-option">Together</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="modify-event-points-tracking" value="separate" class="sr-only peer">
+                                    <span class="rr-segmented-option">Separate</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                        </div>
+                    </div>
+                                </section>
+
+                                <section class="rr-section" aria-labelledby="modify-details-heading">
+                                    <h3 id="modify-details-heading" class="rr-section-title">Event Details</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label for="modify-event-name-input" class="rr-label">Event Name</label>
+                                            <input type="text" id="modify-event-name-input" class="rr-input" placeholder="Event name" autocomplete="off">
+                                        </div>
+                                        <div>
+                                            <label for="modify-event-date-input" class="rr-label">Event Date</label>
+                                            <input type="date" id="modify-event-date-input" class="rr-input">
+                                        </div>
+                                        <div>
+                                            <label for="modify-event-places-to-pay" class="rr-label flex items-center gap-2">
+                                                Places to Pay
+                                                <span class="tooltip">
+                                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="tooltip-text">Number of top places that will receive payouts. Leave empty if paying all participants or if payouts don&#39;t apply.</span>
+                            </span>
+                                            </label>
+                                            <input type="number" id="modify-event-places-to-pay" min="1" placeholder="Optional"
+                                                   oninput="generateModifyPayoutFields()" class="rr-input">
                                         </div>
                                     </div>
+                                </section>
 
-                                    <!-- Completed Event View -->
-                                    <div id="event-completed-view" class="hidden">
-                                        <div class="p-3 sm:p-4 bg-green-50 border-2 border-green-200 rounded-lg mb-4">
-                                            <div class="flex flex-col sm:flex-row items-start justify-between gap-3">
-                                                <div class="flex-1 min-w-0">
-                                                    <h4 class="text-base sm:text-lg font-semibold text-green-800 mb-1 break-words" id="completed-event-name">Event Name</h4>
-                                                    <p class="text-xs sm:text-sm text-green-700 mb-2" id="completed-event-date">Date</p>
-                                                    <p class="text-xs sm:text-sm text-green-800">
-                                                        <strong>✓ Event Completed:</strong> This event is marked as completed. It cannot be modified or have new times recorded.
-                                                    </p>
-                                                </div>
-                                                <button id="reactivate-event-btn" onclick="toggleEventStatus()"
-                                                        class="px-3 sm:px-4 py-2 rounded-lg bg-brand-teal text-white hover:bg-brand-teal-dark font-semibold whitespace-nowrap text-sm w-full sm:w-auto">
-                                                    Reactivate Event
-                                                </button>
-                                            </div>
-                                        </div>
+                                <section id="event-modification-penalties" class="rr-section" aria-labelledby="modify-penalties-heading">
+                                    <div class="flex items-center justify-between gap-3 mb-3">
+                                        <h3 id="modify-penalties-heading" class="rr-section-title !mb-0">Penalties</h3>
+                                        <button type="button" onclick="addModifyPenalty()" class="rr-btn rr-btn-sm rr-btn-outline">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
+                                            Add Penalty
+                                        </button>
                                     </div>
+                                    <div id="modify-penalties-list" class="space-y-2 max-w-2xl"></div>
+                                </section>
 
-                                    <!-- Active Event Editing View -->
-                                    <div id="event-editing-view">
-                                        <!-- Scoring Type Toggle -->
-                                        <div class="mb-4 p-3 bg-brand-pale rounded-lg border border-brand-pale">
-                                            <label class="block text-sm font-semibold mb-2 text-brand-petrol">Scoring Type</label>
-                                            <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
-                                                <label class="cursor-pointer">
-                                                    <input type="radio" name="modify-event-scoring-type" value="time" class="sr-only peer" checked onchange="updateModifyScoringTypeUI()">
-                                                    <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                        Time
-                                                    </span>
-                                                </label>
-                                                <label class="cursor-pointer border-l-2 border-brand-teal/40">
-                                                    <input type="radio" name="modify-event-scoring-type" value="points" class="sr-only peer" onchange="updateModifyScoringTypeUI()">
-                                                    <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                        Points
-                                                    </span>
-                                                </label>
-                                            </div>
-
-                                            <!-- Points Tracking Sub-Toggle -->
-                                            <div id="modify-points-tracking-section" class="hidden mt-3 pt-3 border-t border-brand-pale">
-                                                <label class="block text-sm font-semibold mb-2 text-brand-petrol">Track Headers &amp; Heelers</label>
-                                                <div class="inline-flex rounded-lg bg-white border-2 border-brand-teal/40 overflow-hidden" role="group">
-                                                    <label class="cursor-pointer">
-                                                        <input type="radio" name="modify-event-points-tracking" value="together" class="sr-only peer" checked>
-                                                        <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                            Together
-                                                        </span>
-                                                    </label>
-                                                    <label class="cursor-pointer border-l-2 border-brand-teal/40">
-                                                        <input type="radio" name="modify-event-points-tracking" value="separate" class="sr-only peer">
-                                                        <span class="block px-6 py-2 text-sm font-medium text-brand-petrol hover:bg-brand-pale peer-checked:bg-brand-teal peer-checked:text-white transition-colors">
-                                                            Separate
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Event Name and Date Fields -->
-                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                                            <div>
-                                                <label class="block text-sm font-medium mb-1">Event Name</label>
-                                                <input type="text" id="modify-event-name-input"
-                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal"
-                                                       placeholder="Event name">
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium mb-1">Event Date</label>
-                                                <input type="date" id="modify-event-date-input"
-                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium mb-1 flex items-center gap-2">
-                                                    Places to Pay
-                                                    <span class="tooltip">
-                                                        <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                                                        </svg>
-                                                        <span class="tooltip-text">Number of top places that will receive payouts. Leave empty if paying all participants or if payouts don't apply.</span>
-                                                    </span>
-                                                </label>
-                                                <input type="number" id="modify-event-places-to-pay" min="1" placeholder="Optional"
-                                                       oninput="generateModifyPayoutFields()"
-                                                       class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
-                                            </div>
-                                        </div>
-
-                                        <!-- Modify Penalties Section -->
-                                        <div id="event-modification-penalties" class="mb-4 p-2 sm:p-4 bg-gray-50 rounded-lg">
-                                            <div class="flex justify-between items-center mb-3">
-                                                <label class="block text-sm font-medium">Penalties</label>
-                                                <button type="button" onclick="addModifyPenalty()"
-                                                        class="text-xs sm:text-sm px-2 sm:px-3 py-1 bg-brand-teal text-white rounded hover:bg-brand-teal-dark whitespace-nowrap">
-                                                    + Add
-                                                </button>
-                                            </div>
-                                            <div id="modify-penalties-list" class="space-y-2">
-                                                <!-- Penalties will be loaded here -->
-                                            </div>
-                                        </div>
-
-                                        <!-- Select Ropers -->
-                                        <div class="mb-4">
-                                            <label class="block text-sm font-medium mb-3">Select Participating Ropers</label>
-
-                                            <div id="event-modification-controls" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <!-- Modify Headers Section -->
-                                            <div>
-                                                <div class="flex items-center justify-between mb-2">
-                                                    <h4 class="text-sm font-semibold text-blue-800 flex items-center gap-2">
-                                                        <span class="inline-block w-3 h-3 rounded-full bg-blue-600"></span>
-                                                        Headers
-                                                    </h4>
-                                                    <span id="modify-header-count" class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
-                                                        0 selected
-                                                    </span>
-                                                </div>
-                                                <input type="text" id="modify-headers-search"
-                                                       placeholder="Search headers..."
-                                                       class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-brand-teal">
-                                                <div id="modify-headers-selection" class="border rounded-lg p-3 bg-blue-50 max-h-80 overflow-y-auto space-y-1" style="max-height: 400px;">
-                                                    <p class="text-gray-500 italic text-sm">No headers available</p>
-                                                </div>
-                                                <button type="button" onclick="openAddRoperModal('header', 'modify')"
-                                                        class="mt-2 w-full px-3 py-2 text-sm bg-blue-100 text-blue-800 border border-blue-300 rounded-lg hover:bg-blue-200 transition-colors">
-                                                    + Add Header
-                                                </button>
-                                            </div>
-
-                                            <!-- Modify Heelers Section -->
-                                            <div>
-                                                <div class="flex items-center justify-between mb-2">
-                                                    <h4 class="text-sm font-semibold text-green-800 flex items-center gap-2">
-                                                        <span class="inline-block w-3 h-3 rounded-full bg-green-600"></span>
-                                                        Heelers
-                                                    </h4>
-                                                    <span id="modify-heeler-count" class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                                                        0 selected
-                                                    </span>
-                                                </div>
-                                                <input type="text" id="modify-heelers-search"
-                                                       placeholder="Search heelers..."
-                                                       class="w-full px-3 py-2 mb-2 border rounded-lg text-sm focus:ring-2 focus:ring-green-500">
-                                                <div id="modify-heelers-selection" class="border rounded-lg p-3 bg-green-50 max-h-80 overflow-y-auto space-y-1" style="max-height: 400px;">
-                                                    <p class="text-gray-500 italic text-sm">No heelers available</p>
-                                                </div>
-                                                <button type="button" onclick="openAddRoperModal('heeler', 'modify')"
-                                                        class="mt-2 w-full px-3 py-2 text-sm bg-green-100 text-green-800 border border-green-300 rounded-lg hover:bg-green-200 transition-colors">
-                                                    + Add Heeler
-                                                </button>
-                                            </div>
-                                        </div>
+                                <section class="rr-section" aria-labelledby="modify-ropers-heading">
+                                    <h3 id="modify-ropers-heading" class="rr-section-title">Select Participating Ropers</h3>
+                                    <div id="event-modification-controls" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="rr-roster-header flex flex-col min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h4 class="text-sm font-bold text-brand-petrol">Headers</h4>
+                                <span id="modify-header-count" class="rr-badge rr-badge-header">0 selected</span>
+                            </div>
+                            <div class="relative mb-2">
+                                <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path></svg>
+                                <input type="text" id="modify-headers-search" placeholder="Search headers..." aria-label="Search headers" class="rr-input pl-9 text-sm" autocomplete="off">
+                            </div>
+                            <!-- Grows to match the other list on desktop (up to a max height), scrolls on its own -->
+                            <div id="modify-headers-selection" class="rr-roster-list flex-1">
+                                <p class="p-3 text-sm text-gray-600">No headers available</p>
+                            </div>
+                            <button type="button" onclick="openAddRoperModal('header', 'modify')" class="rr-btn rr-btn-sm rr-btn-outline mt-3 w-full">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
+                                Add Header
+                            </button>
+                        </div>
+                                    <div class="rr-roster-heeler flex flex-col min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h4 class="text-sm font-bold text-brand-petrol">Heelers</h4>
+                                <span id="modify-heeler-count" class="rr-badge rr-badge-heeler">0 selected</span>
+                            </div>
+                            <div class="relative mb-2">
+                                <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path></svg>
+                                <input type="text" id="modify-heelers-search" placeholder="Search heelers..." aria-label="Search heelers" class="rr-input pl-9 text-sm" autocomplete="off">
+                            </div>
+                            <!-- Grows to match the other list on desktop (up to a max height), scrolls on its own -->
+                            <div id="modify-heelers-selection" class="rr-roster-list flex-1">
+                                <p class="p-3 text-sm text-gray-600">No heelers available</p>
+                            </div>
+                            <button type="button" onclick="openAddRoperModal('heeler', 'modify')" class="rr-btn rr-btn-sm rr-btn-outline mt-3 w-full">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
+                                Add Heeler
+                            </button>
+                        </div>
                                     </div>
+                                </section>
 
                                         <!-- Modify Money Management Section -->
                                         <div class="hidden mb-4 p-3 sm:p-4 bg-green-50 border border-green-300 rounded-lg">
@@ -1052,30 +1073,55 @@
                                             </div>
                                         </div>
 
-                                        <div id="event-edit-buttons" class="flex flex-wrap gap-3 mt-4">
-                                            <button onclick="updateEvent()"
-                                                    class="bg-brand-teal text-white px-6 py-2 rounded-lg hover:bg-brand-teal-dark">
-                                                Update Event
-                                            </button>
-                                            <button onclick="cancelModifyEvent()"
-                                                    class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600">
-                                                Cancel
-                                            </button>
-                                            <div class="flex-grow"></div>
-                                            <button id="begin-existing-event-btn" onclick="beginExistingEvent()" class="hidden px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 font-semibold">
-                                                Begin Event →
-                                            </button>
-                                        </div>
 
-                                        <div id="event-edit-warning" class="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                                            <p class="text-sm text-yellow-800">
-                                                <strong>Note:</strong> Changing ropers will regenerate all teams and delete recorded times. Changing penalties will delete recorded times (since penalty changes affect scoring). Only updating the name or date will preserve existing times.
-                                            </p>
-                                        </div>
+                                <div id="event-edit-warning" class="rr-section !border-t-0 !mt-4 !pt-0">
+                                    <div class="flex gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                                        <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                        <p class="text-sm text-amber-900">
+                                            <strong>Note:</strong> Changing ropers will regenerate all teams and delete recorded times. Changing penalties will delete recorded times (since penalty changes affect scoring). Only updating the name or date will preserve existing times.
+                                        </p>
                                     </div>
                                 </div>
+
+                                <div id="event-edit-buttons" class="rr-section flex flex-col sm:flex-row gap-3">
+                                    <button onclick="updateEvent()" class="rr-btn rr-btn-primary">Update Event</button>
+                                    <button onclick="cancelModifyEvent()" class="rr-btn rr-btn-outline">Cancel</button>
+                                    <div class="hidden sm:block flex-grow"></div>
+                                    <button id="begin-existing-event-btn" onclick="beginExistingEvent()" class="hidden rr-btn rr-btn-primary">
+                                        Begin Event
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        </section>
+
+                        <!-- Generated Teams after an update that regenerated them (same table as Create) -->
+                        <section id="modify-pairings-section" class="hidden rr-card" aria-labelledby="modify-pairings-heading">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div class="flex items-baseline gap-3">
+                                    <h2 id="modify-pairings-heading" class="rr-card-title">Generated Teams</h2>
+                                    <span id="modify-pairings-count" class="text-sm text-gray-600"></span>
+                                </div>
+                                <!-- In the card header so it is reachable without scrolling a long list -->
+                                <button id="begin-updated-event-btn" onclick="beginExistingEvent()" class="rr-btn rr-btn-primary w-full sm:w-auto">
+                                    Begin Event
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                                </button>
+                            </div>
+                            <div class="border border-brand-border rounded-lg overflow-auto max-h-[28rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal" tabindex="0" role="region" aria-label="Updated teams table">
+                                <table class="rr-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="w-14">Run</th>
+                                            <th scope="col">Header</th>
+                                            <th scope="col">Heeler</th>
+                                            <th scope="col" class="w-16 text-right">Round</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="modify-pairings-list"></tbody>
+                                </table>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -1567,67 +1613,52 @@
 
     </div>
 
-    <!-- Custom Confirmation Modal -->
-    <div id="confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
-        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 transform transition-all">
-            <h3 class="text-lg font-semibold text-gray-800 mb-3" id="confirm-modal-title">Confirm Action</h3>
-            <p class="text-gray-600 mb-6" id="confirm-modal-message">Are you sure?</p>
-            <div class="flex gap-3 justify-end">
-                <button id="confirm-modal-cancel"
-                        class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
-                    Cancel
-                </button>
-                <button id="confirm-modal-confirm"
-                        class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark transition-colors">
-                    Confirm
-                </button>
+    <!-- Custom Confirmation Modal (shared; opened by app.confirm) -->
+    <div id="confirm-modal" class="hidden rr-modal-backdrop">
+        <div class="rr-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
+            <div class="rr-modal-header">
+                <h3 class="rr-modal-title" id="confirm-modal-title">Confirm Action</h3>
+            </div>
+            <div class="rr-modal-body">
+                <p class="text-gray-700 whitespace-pre-line" id="confirm-modal-message">Are you sure?</p>
+            </div>
+            <div class="rr-modal-footer">
+                <button id="confirm-modal-cancel" type="button" class="rr-btn rr-btn-outline">Cancel</button>
+                <button id="confirm-modal-confirm" type="button" class="rr-btn rr-btn-primary">Confirm</button>
             </div>
         </div>
     </div>
 
     <!-- Add Roper Modal (for Events Page) -->
-    <div id="add-roper-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
-        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 transform transition-all">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-gray-900">Quick Add Roper</h3>
-                <button onclick="closeAddRoperModal()" class="text-gray-400 hover:text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
+    <div id="add-roper-modal" class="hidden rr-modal-backdrop">
+        <div class="rr-modal" role="dialog" aria-modal="true" aria-labelledby="add-roper-modal-title">
+            <div class="rr-modal-header">
+                <h3 id="add-roper-modal-title" class="rr-modal-title">Quick Add Roper</h3>
+                <button type="button" onclick="closeAddRoperModal()" class="rr-icon-btn" aria-label="Close Quick Add Roper"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
-
-            <form id="add-roper-modal-form" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">Name</label>
-                    <input type="text" id="modal-roper-name" required
-                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal"
-                           placeholder="Enter roper name">
+            <form id="add-roper-modal-form" class="flex flex-col min-h-0">
+                <div class="rr-modal-body space-y-4">
+                    <div>
+                        <label for="modal-roper-name" class="rr-label">Name</label>
+                        <input type="text" id="modal-roper-name" required class="rr-input" placeholder="Enter roper name" autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="modal-roper-position" class="rr-label">Position</label>
+                        <select id="modal-roper-position" required class="rr-input rr-select">
+                            <option value="header">Header</option>
+                            <option value="heeler">Heeler</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="modal-roper-skill" class="rr-label">Skill Level (1-10)</label>
+                        <input type="number" id="modal-roper-skill" min="1" max="10" value="5" required class="rr-input">
+                    </div>
+                    <p id="modal-roper-error" class="hidden text-sm text-red-700" role="alert"></p>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Position</label>
-                    <select id="modal-roper-position" required
-                            class="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-teal focus:border-brand-teal bg-white appearance-none cursor-pointer hover:border-gray-400 transition-colors"
-                            style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%236b7280%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
-                        <option value="header">Header</option>
-                        <option value="heeler">Heeler</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Skill Level (1-10)</label>
-                    <input type="number" id="modal-roper-skill" min="1" max="10" value="5" required
-                           class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-teal">
-                </div>
-
-                <p id="modal-roper-error" class="hidden text-sm text-red-600"></p>
-
-                <div class="flex gap-3 justify-end pt-2">
-                    <button type="button" onclick="closeAddRoperModal()"
-                            class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
-                        Cancel
-                    </button>
-                    <button type="submit"
-                            class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark transition-colors">
+                <div class="rr-modal-footer">
+                    <button type="button" onclick="closeAddRoperModal()" class="rr-btn rr-btn-outline">Cancel</button>
+                    <button type="submit" class="rr-btn rr-btn-primary">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"></path></svg>
                         Add Roper
                     </button>
                 </div>
@@ -1685,52 +1716,29 @@
     </div>
 
     <!-- Participants List Modal -->
-    <div id="participants-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
-        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 transform transition-all">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-gray-900">Participants</h3>
-                <button onclick="closeParticipantsModal()" class="text-gray-400 hover:text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="mb-4">
-                <p class="text-sm text-gray-600 mb-3" id="participants-event-info"></p>
-
-                <!-- Participant List -->
-                <div class="max-h-96 overflow-y-auto border border-gray-200 rounded-lg">
-                    <div id="participants-list" class="divide-y divide-gray-200">
-                        <!-- Will be populated by JavaScript -->
-                    </div>
+    <div id="participants-modal" class="hidden rr-modal-backdrop">
+        <div class="rr-modal" role="dialog" aria-modal="true" aria-labelledby="participants-modal-title" aria-describedby="participants-event-info">
+            <div class="rr-modal-header">
+                <div class="min-w-0">
+                    <h3 id="participants-modal-title" class="rr-modal-title">Participants</h3>
+                    <p class="text-sm text-gray-600 break-words" id="participants-event-info"></p>
                 </div>
-
-                <!-- Count Summary -->
-                <div class="mt-3 p-3 bg-gray-50 rounded-lg">
-                    <div class="flex justify-between text-sm">
-                        <span class="font-medium text-gray-700">Total Participants:</span>
-                        <span class="font-bold text-gray-900" id="participants-total">0</span>
-                    </div>
-                    <div class="flex justify-between text-sm mt-1">
-                        <span class="text-blue-600">Headers:</span>
-                        <span class="font-semibold text-blue-700" id="participants-headers">0</span>
-                    </div>
-                    <div class="flex justify-between text-sm mt-1">
-                        <span class="text-green-600">Heelers:</span>
-                        <span class="font-semibold text-green-700" id="participants-heelers">0</span>
-                    </div>
-                </div>
+                <button type="button" onclick="closeParticipantsModal()" class="rr-icon-btn" aria-label="Close participants"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
-
-            <div class="flex gap-3 justify-end">
-                <button onclick="closeParticipantsModal()"
-                        class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
-                    Close
-                </button>
-                <button onclick="copyParticipantsList()"
-                        class="px-4 py-2 bg-brand-teal text-white rounded-lg hover:bg-brand-teal-dark transition-colors flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Count summary stays visible above the scrolling list -->
+            <div class="px-6 pb-3 flex flex-wrap items-center gap-2 text-sm">
+                <span class="font-semibold text-brand-petrol"><span id="participants-total">0</span> participants</span>
+                <span class="rr-badge rr-badge-header"><span id="participants-headers">0</span>&nbsp;headers</span>
+                <span class="rr-badge rr-badge-heeler"><span id="participants-heelers">0</span>&nbsp;heelers</span>
+            </div>
+            <!-- Only the list scrolls, so the actions below are always visible -->
+            <div class="rr-modal-body focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-teal" tabindex="0" role="region" aria-label="Participant list">
+                <div id="participants-list" class="border border-brand-border rounded-lg divide-y divide-brand-border"></div>
+            </div>
+            <div class="rr-modal-footer">
+                <button type="button" onclick="closeParticipantsModal()" class="rr-btn rr-btn-outline">Close</button>
+                <button type="button" id="copy-participants-btn" onclick="copyParticipantsList()" class="rr-btn rr-btn-primary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                     </svg>
                     Copy List

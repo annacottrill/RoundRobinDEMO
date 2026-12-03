@@ -138,12 +138,93 @@ const app = {
     },
 
     /**
-     * Show a confirmation dialog with custom modal
-     * @param {string} message - Message to display
-     * @param {string} title - Optional title (defaults to "Confirm Action")
-     * @returns {Promise<boolean>} - True if confirmed, false if cancelled
+     * Escape text for safe use in HTML (names can contain quotes or < >)
+     * @param {*} text
+     * @returns {string}
      */
-    async confirm(message, title = 'Confirm Action') {
+    escapeHtml(text) {
+        return String(text ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+
+    /**
+     * Open a dialog: shows it, moves focus inside, keeps Tab within it, closes on Escape,
+     * and returns focus to whatever was focused before when it closes (see closeDialog).
+     * @param {HTMLElement} modal - The backdrop element (with the `hidden` class when closed)
+     * @param {Object} [options]
+     * @param {HTMLElement} [options.initialFocus] - Element to focus first (defaults to the first focusable)
+     * @param {Function} [options.onEscape] - Called when Escape is pressed
+     */
+    openDialog(modal, { initialFocus, onEscape } = {}) {
+        if (modal._closeDialog) this.closeDialog(modal);
+        const previouslyFocused = document.activeElement;
+        const focusables = () => Array.from(modal.querySelectorAll(
+            'button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
+        )).filter(el => !el.disabled && el.offsetParent !== null);
+
+        const onKeydown = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (onEscape) onEscape();
+            } else if (e.key === 'Tab') {
+                const items = focusables();
+                if (items.length === 0) return;
+                const first = items[0];
+                const last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        };
+
+        modal.classList.remove('hidden');
+        modal.addEventListener('keydown', onKeydown);
+        const target = initialFocus || focusables()[0];
+        if (target) target.focus();
+
+        modal._closeDialog = () => {
+            modal.removeEventListener('keydown', onKeydown);
+            modal.classList.add('hidden');
+            if (previouslyFocused && document.contains(previouslyFocused) && previouslyFocused.focus) {
+                previouslyFocused.focus();
+            }
+        };
+    },
+
+    /**
+     * Close a dialog opened with openDialog
+     * @param {HTMLElement} modal
+     */
+    closeDialog(modal) {
+        const close = modal._closeDialog;
+        modal._closeDialog = null;
+        if (close) {
+            close();
+        } else {
+            modal.classList.add('hidden');
+        }
+    },
+
+    /**
+     * Show a confirmation dialog
+     * @param {string} message - Message to display
+     * @param {string} title - Dialog title (default 'Confirm Action')
+     * @param {Object} [options]
+     * @param {string} [options.confirmLabel='Confirm'] - Text for the confirm button
+     * @param {string} [options.cancelLabel='Cancel'] - Text for the cancel button
+     * @param {boolean} [options.destructive=false] - Red confirm button, and focus starts on Cancel
+     * @returns {Promise<boolean>} - Resolves true if confirmed, false if cancelled
+     */
+    async confirm(message, title = 'Confirm Action', { confirmLabel = 'Confirm', cancelLabel = 'Cancel', destructive = false } = {}) {
         return new Promise((resolve) => {
             const modal = document.getElementById('confirm-modal');
             const modalTitle = document.getElementById('confirm-modal-title');
@@ -151,32 +232,20 @@ const app = {
             const confirmBtn = document.getElementById('confirm-modal-confirm');
             const cancelBtn = document.getElementById('confirm-modal-cancel');
 
-            // Set message and title
+            // Set message, title and button labels
             modalTitle.textContent = title;
             modalMessage.textContent = message;
+            confirmBtn.textContent = confirmLabel;
+            cancelBtn.textContent = cancelLabel;
+            confirmBtn.classList.toggle('rr-btn-danger', destructive);
+            confirmBtn.classList.toggle('rr-btn-primary', !destructive);
 
-            // Show modal
-            modal.classList.remove('hidden');
-
-            // Handle confirm
-            const handleConfirm = () => {
+            const finish = (result) => {
                 cleanup();
-                resolve(true);
+                resolve(result);
             };
-
-            // Handle cancel
-            const handleCancel = () => {
-                cleanup();
-                resolve(false);
-            };
-
-            // Cleanup function to remove listeners and hide modal
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                confirmBtn.removeEventListener('click', handleConfirm);
-                cancelBtn.removeEventListener('click', handleCancel);
-                modal.removeEventListener('click', handleBackdropClick);
-            };
+            const handleConfirm = () => finish(true);
+            const handleCancel = () => finish(false);
 
             // Handle backdrop click (clicking outside the modal)
             const handleBackdropClick = (e) => {
@@ -185,10 +254,21 @@ const app = {
                 }
             };
 
+            // Cleanup function to remove listeners and hide modal
+            const cleanup = () => {
+                confirmBtn.removeEventListener('click', handleConfirm);
+                cancelBtn.removeEventListener('click', handleCancel);
+                modal.removeEventListener('click', handleBackdropClick);
+                this.closeDialog(modal);
+            };
+
             // Add event listeners
             confirmBtn.addEventListener('click', handleConfirm);
             cancelBtn.addEventListener('click', handleCancel);
             modal.addEventListener('click', handleBackdropClick);
+
+            // Show modal; Escape cancels. Destructive actions start focus on the safe choice.
+            this.openDialog(modal, { initialFocus: destructive ? cancelBtn : confirmBtn, onEscape: handleCancel });
         });
     },
 
