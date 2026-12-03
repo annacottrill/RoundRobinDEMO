@@ -124,8 +124,19 @@ test.describe('Information icons on a touch phone', () => {
     test('tap shows the text, tapping elsewhere hides it, and the tooltip stays on screen', async ({ page }) => {
         await openEvents(page);
         const places = icon(page, '#events-panel-create', 'Places to Pay');
+        // Diagnostic: record what hides the tooltip (and which event triggered it)
+        await page.evaluate(() => {
+            window.__tipLog = [];
+            const log = (m) => window.__tipLog.push(`${Math.round(performance.now())} ${m}`);
+            const orig = window.hideTooltip;
+            window.hideTooltip = function () { log(`HIDE via ${window.event && window.event.type} target=${window.event && window.event.target && (window.event.target.id || window.event.target.className || window.event.target.nodeName)} active=${document.activeElement.id || document.activeElement.className}`); return orig(); };
+            ['pointerdown', 'touchstart', 'touchend', 'mouseover', 'mousedown', 'click', 'focusin', 'focusout', 'scroll', 'resize'].forEach((t) =>
+                window.addEventListener(t, (e) => log(`${t} ${e.target && (e.target.id || (e.target.className && e.target.className.baseVal !== undefined ? 'svg' : e.target.className) || e.target.nodeName)}`), true));
+        });
         await places.tap();
-        await expect(floating(page)).toHaveClass(/visible/);
+        await expect(floating(page), await page.evaluate(() => window.__tipLog.join('\n'))).toHaveClass(/visible/, { timeout: 2000 }).catch(async (err) => {
+            throw new Error(`${err.message}\nLOG:\n${await page.evaluate(() => window.__tipLog.join('\n'))}`);
+        });
         const box = await floating(page).boundingBox();
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(375);
