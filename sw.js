@@ -6,8 +6,8 @@
  * static assets and Network First for dynamic content.
  */
 
-const CACHE_NAME = 'round-robin-roping-v17';
-const RUNTIME_CACHE = 'round-robin-roping-runtime-v17';
+const CACHE_NAME = 'round-robin-roping-v39';
+const RUNTIME_CACHE = 'round-robin-roping-runtime-v39';
 
 // Assets to cache on install (App Shell)
 // The landing page lives at / and the app itself at /app/.
@@ -17,6 +17,8 @@ const ASSETS_TO_CACHE = [
     '/app/',
     '/app/index.html',
     '/manifest.json',
+    '/assets/logo-horizontal-on-dark.svg',
+    '/assets/fonts/asap-condensed-700-latin.woff2',
     '/app/js/db.js',
     '/app/js/router.js',
     '/app/js/app.js',

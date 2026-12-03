@@ -35,17 +35,27 @@ const app = {
      */
     setupOnlineStatus() {
         const updateOnlineStatus = () => {
+            const statusPill = document.getElementById('connection-status');
             const statusDot = document.getElementById('online-status');
             const statusText = document.getElementById('status-text');
 
+            // Offline is amber, not red: the app keeps working and saving on this device.
             if (navigator.onLine) {
-                statusDot.classList.remove('bg-red-500');
+                statusDot.classList.remove('bg-amber-500');
                 statusDot.classList.add('bg-green-500');
                 statusText.textContent = 'Online';
+                if (statusPill) {
+                    statusPill.dataset.state = 'online';
+                    statusPill.title = 'Connected to the internet';
+                }
             } else {
                 statusDot.classList.remove('bg-green-500');
-                statusDot.classList.add('bg-red-500');
+                statusDot.classList.add('bg-amber-500');
                 statusText.textContent = 'Offline';
+                if (statusPill) {
+                    statusPill.dataset.state = 'offline';
+                    statusPill.title = 'Working offline. Everything is still saved on this device.';
+                }
             }
         };
 
@@ -391,18 +401,18 @@ const app = {
 
         if (storageElement) {
             if (storageInfo.unsupported) {
-                storageElement.textContent = 'Storage: N/A';
+                storageElement.textContent = 'Database storage: Not available';
             } else if (storageInfo.error) {
-                storageElement.textContent = 'Storage: Error';
+                storageElement.textContent = 'Database storage: Error';
             } else {
-                // Show as "X / Y" format for clarity
-                storageElement.textContent = `Storage: ${storageInfo.usageFormatted} / ${storageInfo.quotaFormatted}`;
+                // Show as "X / Y (Z%)" for context
+                storageElement.textContent = `Database storage: ${storageInfo.usageFormatted} / ${storageInfo.quotaFormatted} (${storageInfo.percentFormatted})`;
 
                 // Show warning if storage is over 80%
                 if (storageInfo.percentUsed > 80) {
-                    storageElement.classList.add('text-yellow-400');
+                    storageElement.classList.add('text-amber-700', 'font-semibold');
                 } else {
-                    storageElement.classList.remove('text-yellow-400');
+                    storageElement.classList.remove('text-amber-700', 'font-semibold');
                 }
             }
         }

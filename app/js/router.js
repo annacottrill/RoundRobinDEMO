@@ -85,7 +85,17 @@ const router = {
         const activeLink = document.querySelector(`.nav-link[data-page="${page}"]`);
         if (activeLink) {
             activeLink.classList.add('active');
+            activeLink.setAttribute('aria-current', 'page');
         }
+        document.querySelectorAll('.nav-link:not(.active)').forEach(link => link.removeAttribute('aria-current'));
+
+        // Show the current page name in the header (taken from the navigation item's label)
+        const pageName = activeLink ? activeLink.textContent.trim() : 'Home';
+        const pageTitle = document.getElementById('page-title');
+        if (pageTitle) {
+            pageTitle.textContent = pageName;
+        }
+        document.title = `${pageName} | Round Robin Roping`;
 
         // Update current page
         this.currentPage = page;

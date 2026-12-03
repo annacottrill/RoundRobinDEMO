@@ -17,19 +17,26 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // Brand palette. Blue and green are still used on purpose to tell headers and heelers apart.
+        // Tailwind's brand-* classes read the design tokens defined in :root below,
+        // so colors live in one place. Opacity modifiers (e.g. border-brand-teal/40) still work.
+        // Blue and green are still used on purpose in scoring screens to tell headers and heelers apart.
+        const token = (name) => `rgb(var(--brand-${name}-rgb) / <alpha-value>)`;
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
                         brand: {
-                            petrol: '#18343E',      // primary: navigation, dark backgrounds, headings
-                            teal: '#356773',        // secondary: buttons, header bars, active states
-                            'teal-dark': '#2A525C', // hover state for teal buttons (darkened Muted Teal)
-                            pale: '#DCE8EB',        // supporting: information panels, subtle highlights
-                            white: '#F8FAFC',       // neutral base: app background
-                            copper: '#B86A44',      // accent: brand details only (too low-contrast for small text)
+                            petrol: token('petrol'),
+                            teal: token('teal'),
+                            'teal-dark': token('teal-dark'),
+                            pale: token('pale'),
+                            white: token('white'),
+                            copper: token('copper'),
+                            border: token('border'),
                         },
+                    },
+                    fontFamily: {
+                        heading: ['"Asap Condensed"', '"Arial Narrow"', 'system-ui', 'sans-serif'],
                     },
                 },
             },
@@ -40,6 +47,46 @@
     <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.js"></script>
 
     <style>
+        /* ===== DESIGN TOKENS =====
+           Round Robin Roping brand palette. Change colors here only.
+           Each color is stored as RGB channels so Tailwind can apply opacity to it. */
+        :root {
+            --brand-petrol-rgb: 24 52 62;       /* #18343E primary: navigation, headings, statistics */
+            --brand-teal-rgb: 53 103 115;       /* #356773 secondary: buttons, selected navigation */
+            --brand-teal-dark-rgb: 42 82 92;    /* #2A525C hover state for teal buttons */
+            --brand-pale-rgb: 220 232 235;      /* #DCE8EB supporting: panels, active badges */
+            --brand-white-rgb: 248 250 252;     /* #F8FAFC neutral base: app background */
+            --brand-copper-rgb: 184 106 68;     /* #B86A44 accent, used sparingly; too low-contrast for small text */
+            --brand-border-rgb: 213 225 229;    /* #D5E1E5 subtle card borders (pale blue, slightly darker) */
+
+            --brand-petrol: rgb(var(--brand-petrol-rgb));
+            --brand-teal: rgb(var(--brand-teal-rgb));
+            --brand-copper: rgb(var(--brand-copper-rgb));
+        }
+
+        /* Heading font, self-hosted (SIL Open Font License, see /assets/fonts/). Body text keeps the system font. */
+        @font-face {
+            font-family: 'Asap Condensed';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: url('/assets/fonts/asap-condensed-700-latin.woff2') format('woff2');
+        }
+
+        /* Selected navigation item: muted teal with a thin copper accent on the left edge */
+        .nav-link.active {
+            background-color: var(--brand-teal);
+            color: #ffffff;
+            box-shadow: inset 3px 0 0 var(--brand-copper);
+        }
+
+        /* Connection status pill in the header. app.js sets data-state. */
+        #connection-status[data-state="offline"] {
+            background-color: #fffbeb;   /* amber-50 */
+            border-color: #fcd34d;       /* amber-300 */
+            color: #92400e;              /* amber-800 */
+        }
+
         /* Custom styles for page transitions and active states */
         .page {
             display: none;
@@ -52,11 +99,6 @@
             from { opacity: 0; }
             to { opacity: 1; }
         }
-        .nav-link.active {
-            background-color: #356773; /* brand teal */
-            color: white;
-        }
-
         /* Tooltip styles */
         .tooltip {
             position: relative;
@@ -148,23 +190,24 @@
     <!-- Main App Container -->
     <div id="app" class="min-h-screen flex">
 
-        <!-- Sidebar Navigation -->
+<!-- Sidebar Navigation -->
         <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-brand-petrol text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
             <!-- Sidebar Header -->
-            <div class="p-4 bg-black/20 border-b-2 border-brand-copper flex justify-between items-center">
-                <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')">
-                    <h1 class="text-xl font-bold">Round Robin</h1>
-                    <p class="text-brand-pale text-xs">Roping Manager</p>
+            <div class="px-4 pt-4 pb-3 flex justify-between items-center">
+                <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')" aria-label="Round Robin Roping home">
+                    <img src="/assets/logo-horizontal-on-dark.svg" alt="Round Robin Roping" class="h-14 w-auto" width="178" height="56">
                 </a>
-                <button id="sidebar-close" class="lg:hidden text-white hover:text-brand-pale">
+                <button id="sidebar-close" class="lg:hidden text-white hover:text-brand-pale" aria-label="Close menu">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
+            <!-- Subtle copper divider beneath the logo -->
+            <div class="mx-4 h-0.5 rounded-full bg-brand-copper/70" aria-hidden="true"></div>
 
             <!-- Navigation Links -->
-            <nav class="py-4 flex-1">
+            <nav class="py-4 flex-1" aria-label="Main">
                 <ul class="space-y-1">
                     <li>
                         <a href="#home" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-white/10 transition-colors" data-page="home">
@@ -233,30 +276,22 @@
         <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"></div>
 
         <!-- Main Content Wrapper -->
-        <div class="flex-1 flex flex-col min-h-screen">
-            <!-- Mobile Header with Hamburger -->
-            <header class="bg-brand-teal text-white shadow-lg lg:hidden">
-                <div class="flex items-center justify-between px-4 py-4">
-                    <button id="sidebar-toggle" class="text-white hover:text-brand-pale">
+        <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+            <!-- Header: menu button (phones/tablets), current page name, connection status -->
+            <header class="bg-white border-b border-brand-border">
+                <div class="flex items-center gap-3 px-4 sm:px-6 h-16">
+                    <button id="sidebar-toggle" class="lg:hidden -ml-1 p-2 rounded-lg text-brand-petrol hover:bg-brand-pale" aria-label="Open menu">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
-                    <a href="#home" class="text-center cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')">
-                        <h1 class="text-xl font-bold">Round Robin</h1>
-                        <p class="text-brand-pale text-xs">Roping Manager</p>
-                    </a>
-                    <div class="w-6"></div> <!-- Spacer for centering -->
-                </div>
-            </header>
-
-            <!-- Desktop Header -->
-            <header class="hidden lg:block bg-brand-teal text-white shadow-lg">
-                <div class="container mx-auto px-6 py-4">
-                    <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity inline-block" onclick="router.navigate('home')">
-                        <h1 class="text-2xl font-bold">Team Roping Round Robin</h1>
-                        <p class="text-brand-pale text-sm">Offline-Ready Event Manager</p>
-                    </a>
+                    <!-- Text is set by the router from the selected navigation item -->
+                    <h1 id="page-title" class="font-heading text-2xl sm:text-3xl text-brand-petrol uppercase tracking-wide leading-none truncate">Home</h1>
+                    <span id="connection-status" data-state="online" role="status"
+                          class="ml-auto shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-border bg-brand-white text-sm font-semibold text-brand-petrol">
+                        <span id="online-status" class="inline-block w-2.5 h-2.5 rounded-full bg-green-500" aria-hidden="true"></span>
+                        <span id="status-text">Online</span>
+                    </span>
                 </div>
             </header>
 
@@ -265,61 +300,64 @@
 
             <!-- Home Page -->
             <div id="page-home" class="page active">
-                <div class="max-w-4xl mx-auto">
-                    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                        <h2 class="text-3xl font-bold text-brand-petrol mb-4">Welcome to Round Robin Roping</h2>
-                        <p class="text-gray-600 mb-4">
+                <!-- Wider than other pages so the dashboard uses desktop space, capped for large monitors -->
+                <div class="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+                    <!-- Welcome: sits directly on the page background -->
+                    <div class="pt-2 sm:pt-4">
+                        <h2 class="font-heading text-3xl sm:text-4xl uppercase tracking-wide text-brand-petrol mb-2">Welcome to Round Robin Roping</h2>
+                        <p class="text-gray-600 max-w-3xl">
                             Manage your team roping events with ease. This app works completely offline after the initial load.
                         </p>
+                    </div>
 
-                        <!-- Stats Dashboard -->
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                            <div class="bg-brand-pale p-4 rounded-lg transition-colors">
-                                <h3 class="text-lg font-semibold text-brand-petrol">Total Ropers</h3>
-                                <p id="stat-ropers" class="text-3xl font-bold text-brand-teal mb-3">—</p>
-                                <button onclick="router.navigate('ropers');"
-                                        class="w-full bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold py-2 px-4 rounded-lg transition-colors">
-                                    Add Roper
-                                </button>
-                            </div>
-                            <div class="bg-green-50 p-4 rounded-lg transition-colors">
-                                <h3 class="text-lg font-semibold text-green-800">Active Events</h3>
-                                <p id="stat-events" class="text-3xl font-bold text-green-600 mb-3">—</p>
-                                <button onclick="router.navigate('events');"
-                                        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
-                                    Manage Events
-                                </button>
-                            </div>
-                            <div class="bg-purple-50 p-4 rounded-lg transition-colors">
-                                <h3 class="text-lg font-semibold text-purple-800">Total Runs</h3>
-                                <p id="stat-runs" class="text-3xl font-bold text-purple-600 mb-3">—</p>
-                                <button onclick="router.navigate('results');"
-                                        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
-                                    View Results
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Storage Info -->
-                        <div class="mt-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h3 class="text-sm font-semibold text-gray-700">Database Storage</h3>
-                                    <p id="home-storage-info" class="text-lg font-bold text-gray-600 mt-1">Loading...</p>
-                                </div>
-                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                    <!-- Stats Dashboard -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                        <div class="bg-white rounded-lg border border-brand-border p-5 flex flex-col">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-600">Total Ropers</h3>
+                                <svg class="w-6 h-6 text-brand-teal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                                 </svg>
                             </div>
+                            <p id="stat-ropers" class="text-5xl font-bold text-brand-petrol tabular-nums leading-none mt-2 mb-5">—</p>
+                            <button onclick="router.navigate('ropers');"
+                                    class="mt-auto w-full bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold py-2.5 px-4 rounded-lg transition-colors">
+                                Add Roper
+                            </button>
+                        </div>
+                        <div class="bg-white rounded-lg border border-brand-border p-5 flex flex-col">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-600">Active Events</h3>
+                                <svg class="w-6 h-6 text-brand-teal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <p id="stat-events" class="text-5xl font-bold text-brand-petrol tabular-nums leading-none mt-2 mb-5">—</p>
+                            <button onclick="router.navigate('events');"
+                                    class="mt-auto w-full bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold py-2.5 px-4 rounded-lg transition-colors">
+                                Manage Events
+                            </button>
+                        </div>
+                        <div class="bg-white rounded-lg border border-brand-border p-5 flex flex-col">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-600">Total Runs</h3>
+                                <svg class="w-6 h-6 text-brand-teal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <p id="stat-runs" class="text-5xl font-bold text-brand-petrol tabular-nums leading-none mt-2 mb-5">—</p>
+                            <button onclick="router.navigate('results');"
+                                    class="mt-auto w-full bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold py-2.5 px-4 rounded-lg transition-colors">
+                                View Results
+                            </button>
                         </div>
                     </div>
 
                     <!-- Recent Events -->
-                    <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="bg-white rounded-lg border border-brand-border p-6">
                         <h3 class="text-xl font-bold text-brand-petrol mb-4">Recent Events</h3>
-                        <div id="recent-events" class="space-y-2">
-                            <p class="text-gray-500 italic">No events yet. Create your first event!</p>
-                        </div>
+                        <!-- Filled by loadRecentEvents() in js/pages/home.js, including the empty state -->
+                        <div id="recent-events" class="space-y-2"></div>
                     </div>
                 </div>
             </div>
@@ -1477,18 +1515,19 @@
         </main>
 
         <!-- Footer -->
-        <footer class="bg-brand-petrol text-white py-4 mt-6">
-            <div class="container mx-auto px-2 sm:px-4 text-center">
-                <p class="text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
-                    <span class="flex items-center">
-                        <span id="online-status" class="inline-block w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                        <span id="status-text">Online</span>
-                    </span>
-                    <span class="hidden sm:inline text-gray-400">•</span>
-                    <span id="storage-info" class="text-gray-300 text-xs sm:text-sm break-all">Storage: Loading...</span>
-                </p>
-                <p class="text-xs text-gray-400 mt-2">PWA Version 1.0</p>
-                <p class="text-xs text-gray-400 mt-1">&copy; Anna Cottrill</p>
+        <footer class="bg-white border-t border-brand-border py-4 mt-6">
+            <div class="px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-gray-600">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                    </svg>
+                    <span id="storage-info" class="break-all">Database storage: Loading...</span>
+                </span>
+                <span class="flex items-center gap-3 text-gray-600">
+                    <span>PWA Version 1.0</span>
+                    <span aria-hidden="true">•</span>
+                    <span>&copy; Anna Cottrill</span>
+                </span>
             </div>
         </footer>
 
