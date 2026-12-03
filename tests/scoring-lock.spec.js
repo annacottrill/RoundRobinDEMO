@@ -73,8 +73,8 @@ test.describe('Scoring settings before recording', () => {
         await expectUnlocked(page);
         await page.locator('#modify-scoring-type-fieldset').getByText('Time').click();
         await page.getByRole('button', { name: 'Update Event' }).click();
-        await expect(toast(page, 'Event updated successfully!').last()).toBeVisible();
-        expect(await saved(page, eventId)).toMatchObject({ scoringType: 'time', pointsTracking: null });
+        // Wait for the save itself (the first save's toast can still be showing)
+        await expect.poll(() => saved(page, eventId)).toMatchObject({ scoringType: 'time', pointsTracking: null });
     });
 
     test('the create form is never locked', async ({ page }) => {

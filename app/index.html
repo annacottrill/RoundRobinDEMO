@@ -1877,14 +1877,14 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/app/js/db.js?v=20261202-25"></script>
-    <script src="/app/js/router.js?v=20261202-25"></script>
-    <script src="/app/js/app.js?v=20261202-25"></script>
-    <script src="/app/js/pages/home.js?v=20261202-25"></script>
-    <script src="/app/js/pages/ropers.js?v=20261202-25"></script>
-    <script src="/app/js/pages/events.js?v=20261202-25"></script>
-    <script src="/app/js/pages/record.js?v=20261202-25"></script>
-    <script src="/app/js/pages/results.js?v=20261202-25"></script>
+    <script src="/app/js/db.js?v=20261202-26"></script>
+    <script src="/app/js/router.js?v=20261202-26"></script>
+    <script src="/app/js/app.js?v=20261202-26"></script>
+    <script src="/app/js/pages/home.js?v=20261202-26"></script>
+    <script src="/app/js/pages/ropers.js?v=20261202-26"></script>
+    <script src="/app/js/pages/events.js?v=20261202-26"></script>
+    <script src="/app/js/pages/record.js?v=20261202-26"></script>
+    <script src="/app/js/pages/results.js?v=20261202-26"></script>
 
     <!-- Sidebar Navigation Toggle -->
     <script>
@@ -2034,8 +2034,11 @@
             currentTooltipIcon = null;
         }
 
-        // Mouse hover (and the tap emulation of it on phones and tablets)
+        // Mouse hover. Mouse events that follow a touch are ignored: touches are handled below, and some
+        // browsers follow a tap with a stray mouseover elsewhere that would close what was just opened.
+        let lastTouchTime = -Infinity;
         document.addEventListener('mouseover', (e) => {
+            if (performance.now() - lastTouchTime < 1000) return;
             const tooltipIcon = e.target.closest('.tooltip');
             if (tooltipIcon && tooltipIcon !== currentTooltipIcon) {
                 showTooltip(tooltipIcon);
@@ -2049,6 +2052,7 @@
         // Touching an icon shows it; touching anywhere else hides an open tooltip.
         document.addEventListener('pointerdown', (e) => {
             if (e.pointerType === 'mouse') return;
+            lastTouchTime = performance.now();
             const tooltipIcon = e.target.closest('.tooltip');
             if (tooltipIcon) showTooltip(tooltipIcon);
             else if (currentTooltipIcon) hideTooltip();
