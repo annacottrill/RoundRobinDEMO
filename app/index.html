@@ -1877,14 +1877,14 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/app/js/db.js?v=20261202-24"></script>
-    <script src="/app/js/router.js?v=20261202-24"></script>
-    <script src="/app/js/app.js?v=20261202-24"></script>
-    <script src="/app/js/pages/home.js?v=20261202-24"></script>
-    <script src="/app/js/pages/ropers.js?v=20261202-24"></script>
-    <script src="/app/js/pages/events.js?v=20261202-24"></script>
-    <script src="/app/js/pages/record.js?v=20261202-24"></script>
-    <script src="/app/js/pages/results.js?v=20261202-24"></script>
+    <script src="/app/js/db.js?v=20261202-25"></script>
+    <script src="/app/js/router.js?v=20261202-25"></script>
+    <script src="/app/js/app.js?v=20261202-25"></script>
+    <script src="/app/js/pages/home.js?v=20261202-25"></script>
+    <script src="/app/js/pages/ropers.js?v=20261202-25"></script>
+    <script src="/app/js/pages/events.js?v=20261202-25"></script>
+    <script src="/app/js/pages/record.js?v=20261202-25"></script>
+    <script src="/app/js/pages/results.js?v=20261202-25"></script>
 
     <!-- Sidebar Navigation Toggle -->
     <script>
@@ -2007,8 +2007,9 @@
             container.style.transform = 'translateY(-50%)';
             container.style.bottom = 'auto';
 
+            // Fade in on the next frame, unless it was hidden (or another icon shown) in the meantime
             requestAnimationFrame(() => {
-                container.classList.add('visible');
+                if (currentTooltipIcon === iconElement) container.classList.add('visible');
             });
         }
 
@@ -2042,6 +2043,15 @@
                        && document.activeElement !== currentTooltipIcon) {
                 hideTooltip();
             }
+        });
+
+        // Touch: handled directly (phones don't always send the emulated mouse events hover relies on).
+        // Touching an icon shows it; touching anywhere else hides an open tooltip.
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse') return;
+            const tooltipIcon = e.target.closest('.tooltip');
+            if (tooltipIcon) showTooltip(tooltipIcon);
+            else if (currentTooltipIcon) hideTooltip();
         });
 
         // A mouse press or tap doesn't focus the icon, so hover and tap work exactly as before

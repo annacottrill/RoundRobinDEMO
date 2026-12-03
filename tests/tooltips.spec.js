@@ -131,6 +131,17 @@ test.describe('Information icons on a touch phone', () => {
         expect(box.x + box.width).toBeLessThanOrEqual(375);
         await page.locator('#event-name').tap();
         await expect(floating(page)).not.toHaveClass(/visible/);
+        // Also when the tapped field already has focus (no focus change to rely on)
+        await places.tap();
+        await expect(floating(page)).toHaveClass(/visible/);
+        await expect(page.locator('#event-name')).toBeFocused();
+        await page.locator('#event-name').tap();
+        await expect(floating(page)).not.toHaveClass(/visible/);
+        // Tapping a heading or empty space hides it too
+        await places.tap();
+        await expect(floating(page)).toHaveClass(/visible/);
+        await page.locator('#create-details-heading').tap({ position: { x: 4, y: 4 } });
+        await expect(floating(page)).not.toHaveClass(/visible/);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     });
 });
