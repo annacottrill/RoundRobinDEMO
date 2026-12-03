@@ -175,6 +175,81 @@ const app = {
     },
 
     /**
+     * Recording progress of an event: total runs, recorded (NT/NS count), outstanding, and pending reruns.
+     * @param {number} eventId
+     */
+    async getEventProgress(eventId) {
+        const runs = await dbHelpers.getRunsByEvent(eventId);
+        const recorded = runs.filter(r => r.completed).length;
+        return {
+            total: runs.length,
+            recorded,
+            outstanding: runs.length - recorded,
+            reruns: runs.filter(r => !r.completed && r.isRerun).length
+        };
+    },
+
+    /**
+     * Wording for completing an event while runs are outstanding (correct singular/plural; the
+     * rerun part is left out when there are none).
+     * @param {{ total, recorded, outstanding, reruns }} progress
+     */
+    earlyCompletionMessage({ total, recorded, outstanding, reruns }) {
+        const recordedText = `${recorded} of ${total} ${total === 1 ? 'run has' : 'runs have'} been recorded.`;
+        const outstandingText = `There ${outstanding === 1 ? 'is' : 'are'} ${outstanding} outstanding ${outstanding === 1 ? 'run' : 'runs'}`
+            + (reruns > 0 ? `, including ${reruns} pending ${reruns === 1 ? 'rerun' : 'reruns'}` : '') + '.';
+        return `${recordedText} ${outstandingText}\n\n`
+            + 'Completing this event now will finalize the results using only the recorded runs. '
+            + 'Outstanding runs will remain unrecorded, and further scoring changes will require reopening the event.\n\n'
+            + 'Are you sure you want to complete this event early?';
+    },
+
+    /**
+     * Complete an event (shared by View Results and Manage Events).
+     * All runs recorded: the normal confirmation. Runs outstanding: a stronger "Complete Event Early?"
+     * confirmation with the counts. Outstanding runs are left exactly as they are (never turned into
+     * NT/NS or zero), and results are not recalculated.
+     * @param {number} eventId
+     * @returns {Promise<boolean>} whether the event was completed
+     */
+    async completeEvent(eventId) {
+        const progress = await this.getEventProgress(eventId);
+        const confirmed = progress.outstanding === 0
+            ? await this.confirm(
+                'All runs have been recorded. Completing this event will finalize the results and prevent further scoring changes unless the event is reopened.',
+                'Complete Event?',
+                { confirmLabel: 'Complete Event', cancelLabel: 'Cancel' })
+            : await this.confirm(
+                this.earlyCompletionMessage(progress),
+                'Complete Event Early?',
+                { confirmLabel: 'Complete Event Early', cancelLabel: 'Cancel', destructive: true });
+        if (!confirmed) return false;
+
+        await dbHelpers.updateEvent(eventId, { status: 'completed' });
+        this.showNotification(progress.outstanding === 0 ? 'Event marked as completed!' : 'Event completed early', 'success');
+        if (typeof updateStats === 'function') updateStats();
+        return true;
+    },
+
+    /**
+     * Reactivate (reopen) a completed event so recording can resume (shared by both pages).
+     * @param {number} eventId
+     * @returns {Promise<boolean>} whether the event was reactivated
+     */
+    async reactivateEvent(eventId) {
+        const confirmed = await this.confirm(
+            'Reactivate this event? You will be able to record runs and make changes again.',
+            'Reactivate Event?',
+            { confirmLabel: 'Reactivate Event', cancelLabel: 'Cancel' });
+        if (!confirmed) return false;
+
+        await dbHelpers.updateEvent(eventId, { status: 'active' });
+        this.showNotification('Event reactivated!', 'success');
+        if (typeof updateStats === 'function') updateStats();
+        return true;
+    },
+
+    /**
      * Escape text for safe use in HTML (names can contain quotes or < >)
      * @param {*} text
      * @returns {string}

@@ -395,11 +395,13 @@ const dbHelpers = {
     /**
      * Get individual roper statistics for an event
      * @param {number} eventId - Event ID
+     * @param {Object} [preloaded] - { event, runs } already loaded by the caller (optional)
      * @returns {Promise<Object>} - Object with headers and heelers arrays
      */
-    async getRoperStatistics(eventId) {
-        const event = await this.getEvent(eventId);
-        const runs = await this.getRunsWithRopers(eventId);
+    async getRoperStatistics(eventId, preloaded = {}) {
+        // Callers that already loaded the event and its runs can pass them in to avoid re-reading
+        const event = preloaded.event || await this.getEvent(eventId);
+        const runs = preloaded.runs || await this.getRunsWithRopers(eventId);
         const isPoints = !!(event && event.scoringType === 'points');
         const isSeparatePoints = isPoints && event.pointsTracking === 'separate';
 

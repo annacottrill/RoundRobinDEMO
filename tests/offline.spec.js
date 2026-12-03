@@ -42,6 +42,23 @@ test.describe('Offline', () => {
         await expect(page.locator('#record-progress')).toContainText('All 1 runs recorded');
         expect(await page.evaluate(() => window.db.runs.toArray().then((r) => r[0].time))).toBe(7.5);
 
+        // View the results and export them with no connection
+        await page.locator('#see-results-btn').click();
+        await expect(page.locator('#results-event-select')).toHaveValue(String(eventId));
+        await expect(page.locator('[aria-labelledby="rankings-header-heading"] tbody tr')).toContainText('Offline Header');
+        const download = page.waitForEvent('download');
+        await page.getByRole('button', { name: 'Export Results to CSV' }).click();
+        const csv = require('fs').readFileSync(await (await download).path(), 'utf8');
+        expect(csv).toContain('1,"Offline Header",1,0,7.50,7.50,7.50');
+
+        // Complete and reactivate with no connection
+        await page.locator('#results-status').getByRole('button', { name: 'Mark as Completed' }).click();
+        await page.getByRole('alertdialog', { name: 'Complete Event?' }).getByRole('button', { name: 'Complete Event' }).click();
+        await expect(page.locator('#results-status')).toHaveAttribute('data-state', 'completed');
+        await page.locator('#results-status').getByRole('button', { name: 'Reactivate Event' }).click();
+        await page.getByRole('alertdialog', { name: 'Reactivate Event?' }).getByRole('button', { name: 'Reactivate Event' }).click();
+        await expect(page.locator('#results-status')).toHaveAttribute('data-state', 'ready');
+
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     });

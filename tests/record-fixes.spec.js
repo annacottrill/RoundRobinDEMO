@@ -281,6 +281,8 @@ test.describe('Fix: names are escaped', () => {
 
         await page.locator('#see-results-btn').click();
         await expect(page.locator('#results-container')).toContainText(tricky.heeler);
+        // Partner names are in the heeler's run details card (opened from the rankings)
+        await page.locator('#results-container').getByRole('button', { name: `${tricky.heeler}: show individual runs` }).click();
         await expect(page.locator('#results-container')).toContainText(`w/ ${tricky.header}`);
         await expect(page.locator('#results-container b')).toHaveCount(0);
     });

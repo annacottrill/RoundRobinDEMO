@@ -420,8 +420,8 @@ test.describe('Manage Existing Events', () => {
         await expect(page.locator('#modify-event-section').getByRole('button', { name: /Reactivate|Mark as/ })).toHaveCount(1);
 
         await page.getByRole('button', { name: 'Reactivate Event' }).click();
-        await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
-        await expect(toast(page, 'Event marked as active!')).toBeVisible();
+        await page.getByRole('alertdialog', { name: 'Reactivate Event?' }).getByRole('button', { name: 'Reactivate Event' }).click();
+        await expect(toast(page, 'Event reactivated!')).toBeVisible();
         await expect(page.locator('#modify-event-status-badge')).toHaveText('Active');
         await expect(page.locator('#event-editing-view')).toBeVisible();
     });

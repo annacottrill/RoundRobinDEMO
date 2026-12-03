@@ -1092,27 +1092,14 @@ async function toggleEventStatus() {
         const event = await dbHelpers.getEvent(currentModifyEventId);
         if (!event) return;
 
-        const newStatus = event.status === 'completed' ? 'active' : 'completed';
-        const statusText = newStatus === 'completed' ? 'completed' : 'active';
-
-        const confirmed = await app.confirm(
-            `Mark this event as ${statusText}?`,
-            `${newStatus === 'completed' ? 'Complete Event' : 'Reactivate Event'}`
-        );
-
-        if (!confirmed) return;
-
-        await dbHelpers.updateEvent(currentModifyEventId, { status: newStatus });
-
-        app.showNotification(`Event marked as ${statusText}!`, 'success');
+        // Same completion rules and confirmations as View Results (app.completeEvent / app.reactivateEvent)
+        const changed = event.status === 'completed'
+            ? await app.reactivateEvent(currentModifyEventId)
+            : await app.completeEvent(currentModifyEventId);
+        if (!changed) return;
 
         // Reload the event display
         await loadEventForModification(currentModifyEventId);
-
-        // Update home page stats
-        if (typeof updateStats === 'function') {
-            updateStats();
-        }
     } catch (error) {
         console.error('Error toggling event status:', error);
         app.showNotification('Error updating event status', 'error');

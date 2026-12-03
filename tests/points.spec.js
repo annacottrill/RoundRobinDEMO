@@ -33,10 +33,7 @@ test.describe('Points events', () => {
         await expect(container.locator('thead').first()).toContainText('Scored');
         await expect(container.locator('thead').first()).toContainText('Total Pts');
 
-        const heelerRows = container
-            .locator('div', { has: page.getByRole('heading', { name: 'Heeler Rankings' }) })
-            .last()
-            .locator('tbody tr');
+        const heelerRows = container.locator('[aria-labelledby="rankings-heeler-heading"] tbody tr');
         await expect(heelerRows.nth(0)).toContainText('Heeler X');
         await expect(heelerRows.nth(1)).toContainText('Heeler Y');
     });

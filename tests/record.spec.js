@@ -115,6 +115,7 @@ test.describe('Record Runs (time events)', () => {
         await expect(confirmModal(page).modal).toBeHidden();
         await expect(page.locator('#results-event-select option:checked')).toContainText('Saturday Roping');
         // The Results page still says the results are incomplete
-        await expect(page.locator('#results-container')).toContainText('Not all times have been entered');
+        await expect(page.locator('#results-container')).toContainText('Preliminary Results');
+        await expect(page.locator('#results-container')).toContainText('1 of 4 runs recorded');
     });
 });
