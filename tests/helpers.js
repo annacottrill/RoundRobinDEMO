@@ -40,7 +40,7 @@ async function seedRopers(page, ropers) {
 
 /**
  * Seed ropers and create a round-robin event directly via the app's own helpers,
- * using the same pairing algorithm the UI uses.
+ * using the same pairing algorithm the UI uses (without the shuffle, so run order is predictable).
  * @returns {Promise<number>} event id
  */
 async function seedEvent(page, { name = 'Test Event', date, headers, heelers, ...rest }) {
@@ -50,7 +50,8 @@ async function seedEvent(page, { name = 'Test Event', date, headers, heelers, ..
         async ({ name, date, headerIds, heelerIds, rest }) => {
             const pairings = window.app.generateRoundRobinPairings(
                 headerIds.map((id) => ({ id })),
-                heelerIds.map((id) => ({ id }))
+                heelerIds.map((id) => ({ id })),
+                { shuffle: false } // keep entry order so tests can predict the run order
             );
             return window.dbHelpers.createEvent({
                 name,

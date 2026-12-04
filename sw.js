@@ -6,7 +6,7 @@
  * static assets and Network First for dynamic content.
  */
 
-const CACHE_NAME = 'round-robin-roping-v16';
+const CACHE_NAME = 'round-robin-roping-v17';
 const RUNTIME_CACHE = 'round-robin-roping-runtime-v16';
 
 // Assets to cache on install (App Shell)

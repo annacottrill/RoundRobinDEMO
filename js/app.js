@@ -247,11 +247,21 @@ const app = {
      * Round 2: H1-L2, H2-L3, H3-L1
      * Round 3: H1-L3, H2-L1, H3-L2
      *
-     * @param {Array} headers - Array of header ropers (already sorted)
-     * @param {Array} heelers - Array of heeler ropers (already sorted)
+     * Headers and heelers are shuffled first, so the order they were entered in
+     * doesn't decide who goes first. The rotation above then applies to the
+     * shuffled order (headers still keep one order for the whole draw).
+     *
+     * @param {Array} headers - Array of header ropers
+     * @param {Array} heelers - Array of heeler ropers
+     * @param {Object} [options]
+     * @param {boolean} [options.shuffle=true] - false keeps the given order (used by tests)
      * @returns {Array} - Array of pairings [{headerId, heelerId, round}]
      */
-    generateRoundRobinPairings(headers, heelers) {
+    generateRoundRobinPairings(headers, heelers, { shuffle = true } = {}) {
+        if (shuffle) {
+            headers = this.shuffleArray(headers);
+            heelers = this.shuffleArray(heelers);
+        }
         const pairings = [];
         const numHeaders = headers.length;
         const numHeelers = heelers.length;
@@ -282,7 +292,7 @@ const app = {
     },
 
     /**
-     * Shuffle array (for randomizing pairings if needed)
+     * Shuffle a copy of an array (Fisher-Yates); the original is left unchanged
      * @param {Array} array - Array to shuffle
      * @returns {Array} - Shuffled array
      */
