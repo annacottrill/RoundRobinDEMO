@@ -14,14 +14,28 @@ const TYPES = {
     '.png': 'image/png',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.woff2': 'font/woff2',
+    '.txt': 'text/plain; charset=utf-8',
 };
 
 http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    let filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+    const url = new URL(req.url, 'http://localhost');
+    const urlPath = decodeURIComponent(url.pathname);
+    let filePath = path.join(ROOT, urlPath);
     if (!filePath.startsWith(ROOT)) {
         res.writeHead(403).end();
         return;
+    }
+    // Like Netlify: folders serve their index.html, and "/app" redirects to "/app/".
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        if (!urlPath.endsWith('/')) {
+            res.writeHead(301, { Location: urlPath + '/' + url.search }).end();
+            return;
+        }
+        filePath = path.join(filePath, 'index.html');
     }
     fs.readFile(filePath, (err, data) => {
         if (err) {
