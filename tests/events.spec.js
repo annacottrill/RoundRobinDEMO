@@ -49,11 +49,13 @@ test.describe('Manage Events', () => {
 
         const teams = page.locator('#pairings-list > div');
         await expect(teams).toHaveCount(4);
-        // Headers stay in order, heelers rotate each round.
-        await expect(teams.nth(0)).toContainText(/Header A\s*&\s*Heeler X/);
-        await expect(teams.nth(1)).toContainText(/Header B\s*&\s*Heeler Y/);
-        await expect(teams.nth(2)).toContainText(/Header A\s*&\s*Heeler Y/);
-        await expect(teams.nth(3)).toContainText(/Header B\s*&\s*Heeler X/);
+        // The draw order is shuffled, so check its shape: headers keep the same order in
+        // both rounds, heelers rotate, and every header ropes with every heeler once.
+        const pairs = (await teams.allInnerTexts()).map((t) => t.match(/(Header \w)\s*&\s*(Heeler \w)/).slice(1));
+        expect([pairs[2][0], pairs[3][0]]).toEqual([pairs[0][0], pairs[1][0]]);
+        expect(new Set(pairs.slice(0, 2).map((p) => p[1])).size).toBe(2);
+        expect([pairs[2][1], pairs[3][1]]).toEqual([pairs[1][1], pairs[0][1]]);
+        expect(new Set(pairs.map((p) => p.join('/'))).size).toBe(4);
 
         // Form resets after creating
         await expect(page.locator('#event-name')).toHaveValue('');
@@ -80,6 +82,38 @@ test.describe('Manage Events', () => {
             return `${header}/${heeler}`;
         });
         expect(new Set(pairs).size).toBe(6);
+    });
+
+    test('shuffles headers and heelers so the same ropers do not always go first', async ({ page }) => {
+        const result = await page.evaluate(() => {
+            const headers = ['H1', 'H2', 'H3', 'H4'].map((id) => ({ id }));
+            const heelers = ['L1', 'L2', 'L3', 'L4', 'L5'].map((id) => ({ id }));
+            const firstHeaders = new Set(), firstHeelers = new Set();
+            let allValid = true;
+            for (let i = 0; i < 40; i++) {
+                const p = window.app.generateRoundRobinPairings(headers, heelers);
+                firstHeaders.add(p[0].headerId);
+                firstHeelers.add(p[0].heelerId);
+                const unique = new Set(p.map((x) => `${x.headerId}/${x.heelerId}`));
+                const rounds = p.map((x) => x.round).join(',');
+                // Every pair exactly once, runs numbered 1..20, headers in the same order every round
+                const order = p.slice(0, 4).map((x) => x.headerId).join();
+                const sameOrder = [0, 4, 8, 12, 16].every((s) => p.slice(s, s + 4).map((x) => x.headerId).join() === order);
+                allValid &&= p.length === 20 && unique.size === 20 && sameOrder
+                    && rounds === Array.from({ length: 20 }, (_, k) => k + 1).join(',');
+            }
+            const fixed = window.app.generateRoundRobinPairings(headers, heelers, { shuffle: false })[0];
+            return {
+                allValid, firstHeaders: firstHeaders.size, firstHeelers: firstHeelers.size,
+                inputsUnchanged: headers.map((h) => h.id).join() === 'H1,H2,H3,H4' && heelers[0].id === 'L1',
+                fixed: `${fixed.headerId}/${fixed.heelerId}`,
+            };
+        });
+        expect(result.allValid).toBe(true);
+        expect(result.firstHeaders).toBeGreaterThan(1);
+        expect(result.firstHeelers).toBeGreaterThan(1);
+        expect(result.inputsUnchanged).toBe(true);
+        expect(result.fixed).toBe('H1/L1');
     });
 
     test('requires an event name', async ({ page }) => {
