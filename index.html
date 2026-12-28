@@ -133,8 +133,8 @@
         <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-blue-800 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
             <!-- Sidebar Header -->
             <div class="p-4 bg-blue-900 flex justify-between items-center">
-                <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')">
-                    <h1 class="text-xl font-bold">Round Robin</h1>
+                <a href="#home" data-mode-home class="cursor-pointer hover:opacity-80 transition-opacity">
+                    <h1 class="text-xl font-bold" data-mode-title="sidebar">Round Robin</h1>
                     <p class="text-blue-200 text-xs">Roping Manager</p>
                 </a>
                 <button id="sidebar-close" class="lg:hidden text-white hover:text-blue-200">
@@ -146,7 +146,52 @@
 
             <!-- Navigation Links -->
             <nav class="py-4 flex-1">
-                <ul class="space-y-1">
+                <!-- Goat Roping navigation (shown in Goat Roping mode) -->
+                <ul class="space-y-1 hidden" data-mode-nav="goat">
+                    <li>
+                        <a href="#goat-home" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="goat-home">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                            </svg>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#goat-ropers" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="goat-ropers">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            <span>Manage Ropers</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#goat-events" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="goat-events">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>Entries &amp; Draw</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#goat-record" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="goat-record">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Record Runs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#goat-results" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="goat-results">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            <span>View Results</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Round Robin navigation -->
+                <ul class="space-y-1" data-mode-nav="roundrobin">
                     <li>
                         <a href="#home" class="nav-link flex items-center gap-3 px-4 py-3 hover:bg-blue-700 transition-colors" data-page="home">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -223,21 +268,31 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
-                    <a href="#home" class="text-center cursor-pointer hover:opacity-80 transition-opacity" onclick="router.navigate('home')">
-                        <h1 class="text-xl font-bold">Round Robin</h1>
+                    <a href="#home" data-mode-home class="text-center cursor-pointer hover:opacity-80 transition-opacity">
+                        <h1 class="text-xl font-bold" data-mode-title="mobile">Round Robin</h1>
                         <p class="text-blue-100 text-xs">Roping Manager</p>
                     </a>
                     <div class="w-6"></div> <!-- Spacer for centering -->
+                </div>
+                <div class="px-4 pb-3 flex justify-center">
+                    <div class="mode-switch inline-flex rounded-lg bg-blue-800/60 p-1" role="group" aria-label="Choose an app">
+                        <button type="button" class="mode-switch-btn px-3 py-1.5 rounded-md text-sm font-semibold transition-colors" data-mode="roundrobin" aria-pressed="true">Round Robin</button>
+                        <button type="button" class="mode-switch-btn px-3 py-1.5 rounded-md text-sm font-semibold transition-colors" data-mode="goat" aria-pressed="false">Goat Roping</button>
+                    </div>
                 </div>
             </header>
 
             <!-- Desktop Header -->
             <header class="hidden lg:block bg-blue-600 text-white shadow-lg">
-                <div class="container mx-auto px-6 py-4">
-                    <a href="#home" class="cursor-pointer hover:opacity-80 transition-opacity inline-block" onclick="router.navigate('home')">
-                        <h1 class="text-2xl font-bold">Team Roping Round Robin</h1>
+                <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+                    <a href="#home" data-mode-home class="cursor-pointer hover:opacity-80 transition-opacity inline-block">
+                        <h1 class="text-2xl font-bold" data-mode-title="desktop">Team Roping Round Robin</h1>
                         <p class="text-blue-100 text-sm">Offline-Ready Event Manager</p>
                     </a>
+                    <div class="mode-switch inline-flex rounded-lg bg-blue-800/60 p-1" role="group" aria-label="Choose an app">
+                        <button type="button" class="mode-switch-btn px-4 py-2 rounded-md text-sm font-semibold transition-colors" data-mode="roundrobin" aria-pressed="true">Round Robin</button>
+                        <button type="button" class="mode-switch-btn px-4 py-2 rounded-md text-sm font-semibold transition-colors" data-mode="goat" aria-pressed="false">Goat Roping</button>
+                    </div>
                 </div>
             </header>
 
@@ -1455,6 +1510,13 @@
                 </div>
             </div>
 
+            <!-- Goat Roping pages (rendered by js/goat/goat-pages.js) -->
+            <div id="page-goat-home" class="page"><div id="goat-home-root" class="max-w-4xl mx-auto"></div></div>
+            <div id="page-goat-ropers" class="page"><div id="goat-ropers-root" class="max-w-4xl mx-auto"></div></div>
+            <div id="page-goat-events" class="page"><div id="goat-events-root" class="max-w-4xl mx-auto"></div></div>
+            <div id="page-goat-record" class="page"><div id="goat-record-root" class="max-w-4xl mx-auto"></div></div>
+            <div id="page-goat-results" class="page"><div id="goat-results-root" class="max-w-5xl mx-auto"></div></div>
+
         </main>
 
         <!-- Footer -->
@@ -1560,7 +1622,8 @@
 
             <div class="mb-6">
                 <p class="text-gray-700 mb-4">
-                    This will permanently delete:
+                    This will permanently delete everything in <strong id="clear-data-app-name">Round Robin</strong>
+                    (<span id="clear-data-other-app">Goat Roping</span> data is kept):
                 </p>
                 <ul class="list-disc list-inside space-y-1 text-gray-600 mb-4 ml-2">
                     <li>All ropers</li>
@@ -1648,14 +1711,18 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/db.js?v=20261204"></script>
-    <script src="js/router.js?v=20261204"></script>
-    <script src="js/app.js?v=20261204"></script>
-    <script src="js/pages/home.js?v=20261204"></script>
-    <script src="js/pages/ropers.js?v=20261204"></script>
-    <script src="js/pages/events.js?v=20261204"></script>
-    <script src="js/pages/record.js?v=20261204"></script>
-    <script src="js/pages/results.js?v=20261204"></script>
+    <script src="js/db.js?v=20261228"></script>
+    <script src="js/goat/goat-draw.js?v=20261228"></script>
+    <script src="js/goat/goat-db.js?v=20261228"></script>
+    <script src="js/app-mode.js?v=20261228"></script>
+    <script src="js/router.js?v=20261228"></script>
+    <script src="js/app.js?v=20261228"></script>
+    <script src="js/pages/home.js?v=20261228"></script>
+    <script src="js/pages/ropers.js?v=20261228"></script>
+    <script src="js/pages/events.js?v=20261228"></script>
+    <script src="js/pages/record.js?v=20261228"></script>
+    <script src="js/pages/results.js?v=20261228"></script>
+    <script src="js/goat/goat-pages.js?v=20261228"></script>
 
     <!-- Sidebar Navigation Toggle -->
     <script>

@@ -82,6 +82,7 @@ const app = {
             await db.ropers.count();
             await db.events.count();
             await db.runs.count();
+            await goatDb.runs.count();
 
             console.log('Database ready, initial data loaded');
         } catch (error) {
@@ -310,6 +311,17 @@ const app = {
      */
     async clearAllData() {
         try {
+            // Only clear the app that's open (Round Robin or Goat Roping)
+            const isGoat = window.appMode && window.appMode.current === 'goat';
+            if (isGoat) {
+                await goatData.clearAll();
+                this.showNotification('All Goat Roping data has been cleared', 'success');
+                const page = router.currentPage;
+                window.dispatchEvent(new CustomEvent('pageload', { detail: { page } }));
+                setTimeout(() => router.navigate('goat-home'), 500);
+                return;
+            }
+
             await db.ropers.clear();
             await db.events.clear();
             await db.runs.clear();
@@ -445,6 +457,11 @@ function showClearDataModal() {
     const input = document.getElementById('clear-data-confirm-input');
     const confirmBtn = document.getElementById('clear-data-modal-confirm');
     const error = document.getElementById('clear-data-error');
+
+    // Say which app's data will be cleared
+    const isGoat = window.appMode && window.appMode.current === 'goat';
+    document.getElementById('clear-data-app-name').textContent = isGoat ? 'Goat Roping' : 'Round Robin';
+    document.getElementById('clear-data-other-app').textContent = isGoat ? 'Round Robin' : 'Goat Roping';
 
     // Reset modal state
     input.value = '';

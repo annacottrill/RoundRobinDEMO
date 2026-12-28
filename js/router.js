@@ -49,13 +49,17 @@ const router = {
      * Shows the appropriate page based on the URL hash
      */
     handleRoute() {
-        // Get page from hash, default to 'home'
-        let page = window.location.hash.slice(1) || 'home';
+        // Get page from hash, default to the home page of the last app used (Round Robin or Goat Roping)
+        const defaultPage = window.appMode ? window.appMode.homePage() : 'home';
+        let page = window.location.hash.slice(1) || defaultPage;
 
         // Validate page exists
-        const validPages = ['home', 'ropers', 'events', 'record', 'results', 'help'];
+        const validPages = [
+            'home', 'ropers', 'events', 'record', 'results', 'help',
+            'goat-home', 'goat-ropers', 'goat-events', 'goat-record', 'goat-results'
+        ];
         if (!validPages.includes(page)) {
-            page = 'home';
+            page = defaultPage;
         }
 
         this.showPage(page);
@@ -66,6 +70,11 @@ const router = {
      * @param {string} page - Page name to show
      */
     showPage(page) {
+        // Switch the sidebar and titles to the app this page belongs to
+        if (window.appMode) {
+            window.appMode.apply(window.appMode.forPage(page));
+        }
+
         // Hide all pages
         document.querySelectorAll('.page').forEach(p => {
             p.classList.remove('active');
