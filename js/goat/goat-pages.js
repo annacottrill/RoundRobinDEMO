@@ -88,6 +88,7 @@
                 <a href="#goat-events" class="${BTN_PRIMARY}">Create an event</a>
                 <a href="#goat-record" class="${BTN_GRAY}">Record runs</a>
                 <a href="#goat-results" class="${BTN_GRAY}">View results</a>
+                <a href="#goat-help" class="${BTN_GRAY}">How it works</a>
             </div>
         `) + `
             <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">

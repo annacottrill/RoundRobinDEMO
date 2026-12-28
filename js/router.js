@@ -56,7 +56,7 @@ const router = {
         // Validate page exists
         const validPages = [
             'home', 'ropers', 'events', 'record', 'results', 'help',
-            'goat-home', 'goat-ropers', 'goat-events', 'goat-record', 'goat-results'
+            'goat-home', 'goat-ropers', 'goat-events', 'goat-record', 'goat-results', 'goat-help'
         ];
         if (!validPages.includes(page)) {
             page = defaultPage;

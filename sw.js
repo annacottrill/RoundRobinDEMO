@@ -6,7 +6,7 @@
  * static assets and Network First for dynamic content.
  */
 
-const CACHE_NAME = 'round-robin-roping-v27';
+const CACHE_NAME = 'round-robin-roping-v28';
 const RUNTIME_CACHE = 'round-robin-roping-runtime-v17';
 
 // Assets to cache on install (App Shell)
@@ -26,6 +26,7 @@ const ASSETS_TO_CACHE = [
     '/js/goat/goat-draw.js',
     '/js/goat/goat-db.js',
     '/js/goat/goat-pages.js',
+    '/js/goat/goat-help.js',
     // External CDN resources (will be cached when first loaded)
     'https://cdn.tailwindcss.com',
     'https://unpkg.com/dexie@3.2.4/dist/dexie.js'

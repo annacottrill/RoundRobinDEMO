@@ -220,6 +220,29 @@ test.describe('Goat Roping draw rules', () => {
 });
 
 test.describe('Goat Roping app', () => {
+    test('the Goat Roping help page opens from the menu, one section at a time', async ({ page }) => {
+        await openApp(page, 'goat-home');
+        await page.locator('#sidebar a[data-page="goat-help"], [data-mode-nav="goat"] a[data-page="goat-help"]').first().click({ force: true });
+        await page.waitForFunction(() => window.router.currentPage === 'goat-help');
+        await expect(page.getByRole('heading', { name: 'How to Use Goat Roping' })).toBeVisible();
+        // Goat menu stays showing, Round Robin help isn't used
+        await expect(page.locator('#page-help')).not.toHaveClass(/active/);
+
+        const faqs = page.locator('#goat-help-faqs');
+        const steps = page.locator('#goat-help-workflow');
+        await expect(faqs.locator('.goat-faq').first()).toBeHidden();
+        await faqs.locator('summary').click();
+        await expect(faqs.getByText("What's an extra draw?")).toBeVisible();
+        await expect(faqs.locator('.goat-faq')).toHaveCount(14);
+        // Opening another section closes the FAQs
+        await steps.locator('summary').click();
+        await expect(steps.getByRole('heading', { name: 'Draw teams' })).toBeVisible();
+        await expect(faqs).not.toHaveAttribute('open', '');
+        // Links in the guide go to the goat pages
+        await steps.getByRole('link', { name: 'Manage Ropers' }).click();
+        await page.waitForFunction(() => window.router.currentPage === 'goat-ropers');
+    });
+
     test('the header switch moves between Round Robin and Goat Roping and is remembered', async ({ page }) => {
         await openApp(page, 'home');
         await expect(page.locator('#sidebar [data-mode-nav="roundrobin"]')).toBeVisible();
